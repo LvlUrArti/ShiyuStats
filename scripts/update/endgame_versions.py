@@ -22,7 +22,6 @@ class EndgameSpec:
     name: str
     version_path: str
     metadata_path: str
-    with_bosses: bool
 
 
 @dataclass
@@ -40,13 +39,11 @@ SPECS = (
         name="Shiyu Defense",
         version_path="en/shiyu/version.json",
         metadata_path="shiyu.json",
-        with_bosses=False,
     ),
     EndgameSpec(
         name="Deadly Assault",
         version_path="en/boss/version.json",
         metadata_path="boss.json",
-        with_bosses=True,
     ),
 )
 
@@ -138,6 +135,69 @@ def first_monster(zone: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def monster_name(monster: dict[str, Any], context: EndgameContext) -> str:
+    """Resolve a monster name from monster.json or the detail file."""
+    monster_id = str(monster.get("id"))
+    name = context.monsters.get(monster_id, {}).get("en")
+    if not name:
+        name = monster.get("name")
+        print(f"monster {monster_id} missing; using {name!r}")
+    if not name:
+        print(f"monster {monster_id} has no name")
+        return "Unknown"
+    return str(name)
+
+
+def collect_stage_monsters(stage: dict[str, Any]) -> list[dict[str, Any]]:
+    """Collect monsters from a room or a child zone."""
+    if "monster_list" in stage:
+        return list(stage.get("monster_list", {}).values())
+    monsters: list[dict[str, Any]] = []
+    for room in stage.get("layer_room", {}).values():
+        monsters.extend(room.get("monster_list", {}).values())
+    return monsters
+
+
+def highest_hp_monster(
+    monsters: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Return the monster with the highest HP, or None."""
+    if not monsters:
+        return None
+    return max(monsters, key=lambda monster: monster.get("stats", {}).get("hp", 0))
+
+
+def get_last_zone_stages(zones: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the stages from the final Shiyu zone."""
+    parents = [zone for zone in zones.values() if zone.get("child")]
+    if parents:
+        parent = max(parents, key=lambda zone: zone.get("stage_num", 0))
+        return [
+            zones[str(child)]
+            for child in parent.get("child", [])
+            if str(child) in zones
+        ]
+    last_zone = max(zones.values(), key=lambda zone: zone.get("stage_num", 0))
+    return list(last_zone.get("layer_room", {}).values())
+
+
+def get_shiyu_boss_names(
+    version_id: str,
+    context: EndgameContext,
+    detail: dict[str, Any],
+) -> list[str]:
+    """Extract one boss per stage from the final Shiyu zone."""
+    names: list[str] = []
+    for stage in get_last_zone_stages(detail.get("zone", {})):
+        monster = highest_hp_monster(collect_stage_monsters(stage))
+        if monster is None:
+            print(f"{version_id}: no monster found in last-zone stage")
+            names.append("Unknown")
+            continue
+        names.append(monster_name(monster, context))
+    return names
+
+
 def get_boss_names(
     version_id: str,
     context: EndgameContext,
@@ -160,15 +220,7 @@ def get_boss_names(
                 print(f"{version_id}: no monster found in zone; using Unknown")
                 names.append("Unknown")
                 continue
-            monster_id = str(monster.get("id"))
-            name = context.monsters.get(monster_id, {}).get("en")
-            if not name:
-                name = monster.get("name")
-                print(f"{version_id}: monster {monster_id} missing; using {name!r}")
-            if not name:
-                name = "Unknown"
-                print(f"{version_id}: monster {monster_id} has no name")
-            names.append(str(name))
+            names.append(monster_name(monster, context))
     return names
 
 
@@ -176,10 +228,9 @@ def load_detail(
     base_url: str,
     version_id: str,
     *,
-    with_bosses: bool,
+    kind: str,
 ) -> dict[str, Any] | None:
     """Load a Shiyu or boss detail file."""
-    kind = "boss" if with_bosses else "shiyu"
     try:
         data = _load_from_url(f"{base_url}/en/{kind}/{version_id}.json")
     except (requests.RequestException, json.JSONDecodeError) as exc:
@@ -192,33 +243,35 @@ def build_entry(
     version_id: str,
     metadata: dict[str, Any],
     context: EndgameContext,
-    with_bosses: bool,
+    spec: EndgameSpec,
 ) -> dict[str, str] | None:
     """Build one version entry with times and optional bosses."""
     info = metadata[version_id]
+    detail_kind = "boss" if spec.name == "Deadly Assault" else "shiyu"
     detail: dict[str, Any] | None = None
     if info.get("begin") and info.get("end"):
         time_start = format_date(info["begin"])
         time_end = format_date(info["end"])
     else:
-        detail = load_detail(context.base_url, version_id, with_bosses=with_bosses)
+        detail = load_detail(context.base_url, version_id, kind=detail_kind)
         if detail is None or not detail.get("begin_time") or not detail.get("end_time"):
             print(f"{version_id}: missing begin/end times; skipping")
             return None
         time_start = format_date(detail["begin_time"])
         time_end = format_date(detail["end_time"])
     entry = {"time_start": time_start, "time_end": time_end}
-    if with_bosses:
-        if detail is None:
-            detail = load_detail(context.base_url, version_id, with_bosses=True)
-        if detail is None:
-            print(f"{version_id}: missing boss detail; skipping")
-            return None
-        for index, name in enumerate(
-            get_boss_names(version_id, context, detail),
-            start=1,
-        ):
-            entry[f"boss_{index}"] = name
+    if detail is None:
+        detail = load_detail(context.base_url, version_id, kind=detail_kind)
+    if detail is None:
+        print(f"{version_id}: missing boss detail; skipping")
+        return None
+    boss_names = (
+        get_shiyu_boss_names(version_id, context, detail)
+        if spec.name == "Shiyu Defense"
+        else get_boss_names(version_id, context, detail)
+    )
+    for index, name in enumerate(boss_names, start=1):
+        entry[f"boss_{index}"] = name
     return entry
 
 
@@ -419,14 +472,14 @@ def build_endgame(
 
     entries: dict[str, dict[str, str]] = {}
     for version_id, label in version_labels.items():
-        entry = build_entry(version_id, metadata, context, spec.with_bosses)
+        entry = build_entry(version_id, metadata, context, spec)
         if entry is not None:
             entries[label] = entry
     for version_id in relevant_ids:
         label = mapping.get(version_id)
         if label is None:
             continue
-        entry = build_entry(version_id, metadata, context, spec.with_bosses)
+        entry = build_entry(version_id, metadata, context, spec)
         if entry is not None:
             entries[label] = entry
     return sort_entries(entries)

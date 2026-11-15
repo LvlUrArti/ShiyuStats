@@ -4,7 +4,11 @@
     "sd": {
       "ver": "1.0.1",
       "start": "04/07/2024",
-      "end": "01/08/2024"
+      "end": "01/08/2024",
+      "boss_1": "Notorious - Thanatos",
+      "boss_2": "Notorious - Dullahan",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -13,7 +17,11 @@
     "sd": {
       "ver": "1.0.2",
       "start": "01/08/2024",
-      "end": "16/08/2024"
+      "end": "16/08/2024",
+      "boss_1": "Notorious - Dullahan",
+      "boss_2": "Hans - Overclocked",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -22,7 +30,11 @@
     "sd": {
       "ver": "1.1.1",
       "start": "16/08/2024",
-      "end": "01/09/2024"
+      "end": "01/09/2024",
+      "boss_1": "Notorious - Thanatos",
+      "boss_2": "Hans - Overclocked",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -31,7 +43,11 @@
     "sd": {
       "ver": "1.1.2",
       "start": "01/09/2024",
-      "end": "16/09/2024"
+      "end": "16/09/2024",
+      "boss_1": "Troublemaker - Wanted Enforcer",
+      "boss_2": "Hans",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -40,7 +56,11 @@
     "sd": {
       "ver": "1.1.3",
       "start": "16/09/2024",
-      "end": "01/10/2024"
+      "end": "01/10/2024",
+      "boss_1": "Hans - Overclocked",
+      "boss_2": "Rampant Brute",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -49,7 +69,11 @@
     "sd": {
       "ver": "1.2.1",
       "start": "01/10/2024",
-      "end": "16/10/2024"
+      "end": "16/10/2024",
+      "boss_1": "Notorious - Armored Hati",
+      "boss_2": "Doppelganger - Jane",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -58,7 +82,11 @@
     "sd": {
       "ver": "1.2.2",
       "start": "16/10/2024",
-      "end": "01/11/2024"
+      "end": "01/11/2024",
+      "boss_1": "Notorious - Dullahan",
+      "boss_2": "Rampant Brute",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -67,7 +95,11 @@
     "sd": {
       "ver": "1.2.3",
       "start": "01/11/2024",
-      "end": "16/11/2024"
+      "end": "16/11/2024",
+      "boss_1": "Rampant Brute",
+      "boss_2": "Hans",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -76,7 +108,11 @@
     "sd": {
       "ver": "1.3.1",
       "start": "16/11/2024",
-      "end": "01/12/2024"
+      "end": "01/12/2024",
+      "boss_1": "Typhon Challenger",
+      "boss_2": "Friday",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -85,7 +121,11 @@
     "sd": {
       "ver": "1.3.2",
       "start": "01/12/2024",
-      "end": "17/12/2024"
+      "end": "17/12/2024",
+      "boss_1": "Hans",
+      "boss_2": "Thracian",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -107,7 +147,11 @@
     "sd": {
       "ver": "1.3.3",
       "start": "17/12/2024",
-      "end": "03/01/2025"
+      "end": "03/01/2025",
+      "boss_1": "Troublemaker - Wanted Enforcer",
+      "boss_2": "Thracian",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -116,7 +160,11 @@
     "sd": {
       "ver": "1.4.1",
       "start": "03/01/2025",
-      "end": "17/01/2025"
+      "end": "17/01/2025",
+      "boss_1": "Notorious - Dullahan",
+      "boss_2": "Hans",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -138,7 +186,11 @@
     "sd": {
       "ver": "1.4.2",
       "start": "17/01/2025",
-      "end": "31/01/2025"
+      "end": "31/01/2025",
+      "boss_1": "Thracian",
+      "boss_2": "Shielded Defender Omega",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": null
   },
@@ -160,7 +212,11 @@
     "sd": {
       "ver": "1.5.2",
       "start": "14/02/2025",
-      "end": "28/02/2025"
+      "end": "28/02/2025",
+      "boss_1": "Hati Pack Leader \u2014 Energized",
+      "boss_2": "Thracian",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "1.5.1",
@@ -177,7 +233,11 @@
     "sd": {
       "ver": "1.6.1",
       "start": "14/03/2025",
-      "end": "28/03/2025"
+      "end": "28/03/2025",
+      "boss_1": "Hati Pack Leader \u2014 Energized",
+      "boss_2": "Specialized Assault Bomber",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "1.5.3",
@@ -194,7 +254,11 @@
     "sd": {
       "ver": "1.6.3",
       "start": "11/04/2025",
-      "end": "25/04/2025"
+      "end": "25/04/2025",
+      "boss_1": "Shielded Defender Omega",
+      "boss_2": "Palicus",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "1.6.2",
@@ -211,7 +275,11 @@
     "sd": {
       "ver": "1.7.1",
       "start": "25/04/2025",
-      "end": "09/05/2025"
+      "end": "09/05/2025",
+      "boss_1": "Terror Raptor",
+      "boss_2": "Hans - Overclocked",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "1.6.3",
@@ -228,7 +296,11 @@
     "sd": {
       "ver": "1.7.2",
       "start": "09/05/2025",
-      "end": "23/05/2025"
+      "end": "23/05/2025",
+      "boss_1": "Notorious - Armored Hati",
+      "boss_2": "Palicus",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "1.7.2",
@@ -245,7 +317,11 @@
     "sd": {
       "ver": "2.0.1",
       "start": "06/06/2025",
-      "end": "20/06/2025"
+      "end": "20/06/2025",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Tepes",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "1.7.3",
@@ -262,7 +338,11 @@
     "sd": {
       "ver": "2.0.2",
       "start": "20/06/2025",
-      "end": "04/07/2025"
+      "end": "04/07/2025",
+      "boss_1": "Hati Pack Leader \u2014 Energized",
+      "boss_2": "Miasmic - Thracian",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.0.2",
@@ -279,7 +359,11 @@
     "sd": {
       "ver": "2.1.1",
       "start": "18/07/2025",
-      "end": "01/08/2025"
+      "end": "01/08/2025",
+      "boss_1": "Miasmic - Jane",
+      "boss_2": "Miasmic - Thracian",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.0.3",
@@ -296,7 +380,11 @@
     "sd": {
       "ver": "2.1.2",
       "start": "01/08/2025",
-      "end": "15/08/2025"
+      "end": "15/08/2025",
+      "boss_1": "Sacrifice - Heretic Jester",
+      "boss_2": "Thracian",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.1.2",
@@ -313,7 +401,11 @@
     "sd": {
       "ver": "2.1.4",
       "start": "29/08/2025",
-      "end": "12/09/2025"
+      "end": "12/09/2025",
+      "boss_1": "Sacrifice - Heretic Jester",
+      "boss_2": "Specialized Assault Bomber",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.2.1",
@@ -330,7 +422,11 @@
     "sd": {
       "ver": "2.2.2",
       "start": "26/09/2025",
-      "end": "10/10/2025"
+      "end": "10/10/2025",
+      "boss_1": "Hans",
+      "boss_2": "Miasmic - Doppelganger - The Defector",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.2.2",
@@ -347,7 +443,11 @@
     "sd": {
       "ver": "2.2.3",
       "start": "10/10/2025",
-      "end": "24/10/2025"
+      "end": "24/10/2025",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Sacrifice - Heretic Jester",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.3.1",
@@ -364,7 +464,11 @@
     "sd": {
       "ver": "2.3.2",
       "start": "07/11/2025",
-      "end": "21/11/2025"
+      "end": "21/11/2025",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Haytor",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.3.2",
@@ -381,7 +485,11 @@
     "sd": {
       "ver": "2.3.3",
       "start": "21/11/2025",
-      "end": "05/12/2025"
+      "end": "05/12/2025",
+      "boss_1": "Miasmic - Thracian",
+      "boss_2": "Miasmic Komano Manato",
+      "boss_3": null,
+      "boss_4": null
     },
     "da": {
       "ver": "2.4.1",
@@ -398,7 +506,11 @@
     "sd": {
       "ver": "2.5.1",
       "start": "29/12/2025",
-      "end": "09/01/2026"
+      "end": "09/01/2026",
+      "boss_1": "Sacrifice - Covenant Guardian",
+      "boss_2": "Sacrifice - Heretic Jester",
+      "boss_3": "Miasmic Komano Manato",
+      "boss_4": null
     },
     "da": {
       "ver": "2.5.1",
@@ -415,7 +527,11 @@
     "sd": {
       "ver": "2.5.2",
       "start": "09/01/2026",
-      "end": "23/01/2026"
+      "end": "23/01/2026",
+      "boss_1": "Miasma Walker - Scorpse",
+      "boss_2": "Miasmic - Terror Raptor",
+      "boss_3": "Miasmic - Thracian",
+      "boss_4": null
     },
     "da": {
       "ver": "2.5.1",
@@ -432,7 +548,11 @@
     "sd": {
       "ver": "2.5.3",
       "start": "23/01/2026",
-      "end": "06/02/2026"
+      "end": "06/02/2026",
+      "boss_1": "Miasmic - Doppelganger - The Defector",
+      "boss_2": "Miasmic - Jane",
+      "boss_3": "Doppelganger - Abyssal Enforcer",
+      "boss_4": null
     },
     "da": {
       "ver": "2.5.2",
@@ -449,7 +569,11 @@
     "sd": {
       "ver": "2.6.1",
       "start": "06/02/2026",
-      "end": "20/02/2026"
+      "end": "20/02/2026",
+      "boss_1": "Sacrifice - Heretic Jester",
+      "boss_2": "Greta",
+      "boss_3": "Miasma Ravager - Avarus",
+      "boss_4": null
     },
     "da": {
       "ver": "2.6.1",
@@ -466,7 +590,11 @@
     "sd": {
       "ver": "2.6.3",
       "start": "06/03/2026",
-      "end": "20/03/2026"
+      "end": "20/03/2026",
+      "boss_1": "Lockspring",
+      "boss_2": "Sacrifice - Covenant Guardian",
+      "boss_3": "Miasmic - Rampant Brute",
+      "boss_4": null
     },
     "da": {
       "ver": "2.6.2",
@@ -483,7 +611,11 @@
     "sd": {
       "ver": "2.6.4",
       "start": "20/03/2026",
-      "end": "03/04/2026"
+      "end": "03/04/2026",
+      "boss_1": "Miasmic - Jane",
+      "boss_2": "Miasmic - Thracian",
+      "boss_3": "Haytor",
+      "boss_4": null
     },
     "da": {
       "ver": "2.7.1",
@@ -500,7 +632,11 @@
     "sd": {
       "ver": "2.7.2",
       "start": "17/04/2026",
-      "end": "01/05/2026"
+      "end": "01/05/2026",
+      "boss_1": "Miasmic - Thracian",
+      "boss_2": "Sacrifice - Heretic Jester",
+      "boss_3": "Haytor",
+      "boss_4": null
     },
     "da": {
       "ver": "2.7.2",
@@ -517,7 +653,11 @@
     "sd": {
       "ver": "2.7.3",
       "start": "01/05/2026",
-      "end": "15/05/2026"
+      "end": "15/05/2026",
+      "boss_1": "Miasma Walker - Scorpse",
+      "boss_2": "Miasmic - Terror Raptor",
+      "boss_3": "Miasmic - Rampant Brute",
+      "boss_4": null
     },
     "da": {
       "ver": "2.8.1",
@@ -534,7 +674,11 @@
     "sd": {
       "ver": "2.8.2",
       "start": "29/05/2026",
-      "end": "12/06/2026"
+      "end": "12/06/2026",
+      "boss_1": "Miasmic - Doppelganger - The Defector",
+      "boss_2": "Miasmic Komano Manato",
+      "boss_3": "Sacrifice - Heretic Jester",
+      "boss_4": null
     },
     "da": {
       "ver": "2.8.2",
@@ -551,7 +695,11 @@
     "sd": {
       "ver": "2.8.3",
       "start": "12/06/2026",
-      "end": "26/06/2026"
+      "end": "26/06/2026",
+      "boss_1": "Miasmic Komano Manato",
+      "boss_2": "Sacrifice - Covenant Guardian",
+      "boss_3": "Miasmic - Doppelganger - The Defector",
+      "boss_4": null
     },
     "da": {
       "ver": "2.8.3",
@@ -568,7 +716,11 @@
     "sd": {
       "ver": "2.8.3",
       "start": "12/06/2026",
-      "end": "26/06/2026"
+      "end": "26/06/2026",
+      "boss_1": "Miasmic Komano Manato",
+      "boss_2": "Sacrifice - Covenant Guardian",
+      "boss_3": "Miasmic - Doppelganger - The Defector",
+      "boss_4": null
     },
     "da": {
       "ver": "3.0.1",
@@ -585,7 +737,11 @@
     "sd": {
       "ver": "3.0.1",
       "start": "26/06/2026",
-      "end": "10/07/2026"
+      "end": "10/07/2026",
+      "boss_1": "Miasmic - Abyssal Enforcer",
+      "boss_2": "Mirage Archer Unit",
+      "boss_3": "Miasmic Komano Manato",
+      "boss_4": null
     },
     "da": {
       "ver": "3.0.2",
@@ -602,7 +758,11 @@
     "sd": {
       "ver": "3.0.2",
       "start": "10/07/2026",
-      "end": "24/07/2026"
+      "end": "24/07/2026",
+      "boss_1": "Miasmic - Rampant Brute",
+      "boss_2": "Doppelganger - Starlight - Billy",
+      "boss_3": "Lockspring",
+      "boss_4": null
     },
     "da": {
       "ver": "3.0.3",
@@ -619,7 +779,11 @@
     "sd": {
       "ver": "3.0.3",
       "start": "24/07/2026",
-      "end": "07/08/2026"
+      "end": "07/08/2026",
+      "boss_1": "Miasmic - Doppelganger - The Defector",
+      "boss_2": "Miasmic - Rampant Brute",
+      "boss_3": "Miasmic Komano Manato",
+      "boss_4": null
     },
     "da": {
       "ver": "3.1.1",
@@ -636,7 +800,11 @@
     "sd": {
       "ver": "3.1.1",
       "start": "07/08/2026",
-      "end": "21/08/2026"
+      "end": "21/08/2026",
+      "boss_1": "Metamorphosed - Avarus",
+      "boss_2": "Doppelganger - Starlight - Billy",
+      "boss_3": "Sacrifice - Heretic Jester",
+      "boss_4": null
     },
     "da": {
       "ver": "3.1.2",
@@ -653,7 +821,11 @@
     "sd": {
       "ver": "3.1.2",
       "start": "21/08/2026",
-      "end": "04/09/2026"
+      "end": "04/09/2026",
+      "boss_1": "Metamorphosed - Avarus",
+      "boss_2": "Mirage Archer Unit",
+      "boss_3": "Thracian",
+      "boss_4": null
     },
     "da": {
       "ver": "3.1.3",
@@ -670,7 +842,11 @@
     "sd": {
       "ver": "3.1.3",
       "start": "04/09/2026",
-      "end": "18/09/2026"
+      "end": "18/09/2026",
+      "boss_1": "Tepes",
+      "boss_2": "Airspace Sentinel",
+      "boss_3": "Lockspring",
+      "boss_4": null
     },
     "da": {
       "ver": "3.2.1",
@@ -687,7 +863,11 @@
     "sd": {
       "ver": "3.2.1",
       "start": "18/09/2026",
-      "end": "02/10/2026"
+      "end": "02/10/2026",
+      "boss_1": "Lockspring",
+      "boss_2": "The Decider - Terror Raptor",
+      "boss_3": "Mirage Archer Unit",
+      "boss_4": null
     },
     "da": {
       "ver": "3.2.2",
@@ -704,7 +884,11 @@
     "sd": {
       "ver": "3.2.2",
       "start": "02/10/2026",
-      "end": "16/10/2026"
+      "end": "16/10/2026",
+      "boss_1": "Conqueror",
+      "boss_2": "Miasmic Komano Manato",
+      "boss_3": "Doppelganger - Starlight - Billy",
+      "boss_4": null
     },
     "da": {
       "ver": "3.2.3",
@@ -721,7 +905,11 @@
     "sd": {
       "ver": "3.2.3",
       "start": "16/10/2026",
-      "end": "30/10/2026"
+      "end": "30/10/2026",
+      "boss_1": "Metamorphosed - Scorpse",
+      "boss_2": "Miasmic - Thracian",
+      "boss_3": "Sacrifice - Covenant Guardian",
+      "boss_4": null
     },
     "da": {
       "ver": "3.3.1",
@@ -738,7 +926,11 @@
     "sd": {
       "ver": "3.3.1",
       "start": "30/10/2026",
-      "end": "13/11/2026"
+      "end": "13/11/2026",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Lockspring",
+      "boss_3": "Miasmic Komano Manato",
+      "boss_4": null
     },
     "da": {
       "ver": "3.3.2",

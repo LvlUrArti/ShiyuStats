@@ -89,13 +89,12 @@ def get_version_map(
                 "end": endgame["time_end"],
             }
 
-            if split_name == "da":
-                entry = entry | {
-                    "boss_1": endgame["boss_1"],
-                    "boss_2": endgame["boss_2"],
-                    "boss_3": endgame["boss_3"],
-                    "boss_4": endgame.get("boss_4", None),
-                }
+            entry = entry | {
+                "boss_1": endgame.get("boss_1", None),
+                "boss_2": endgame.get("boss_2", None),
+                "boss_3": endgame.get("boss_3", None),
+                "boss_4": endgame.get("boss_4", None),
+            }
 
             version_map[version][split_name] = entry
 

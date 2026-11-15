@@ -2,251 +2,400 @@
   "Shiyu Defense": {
     "1.0.1": {
       "time_start": "04/07/2024",
-      "time_end": "01/08/2024"
+      "time_end": "01/08/2024",
+      "boss_1": "Notorious - Thanatos",
+      "boss_2": "Notorious - Dullahan"
     },
     "1.0.2": {
       "time_start": "01/08/2024",
-      "time_end": "16/08/2024"
+      "time_end": "16/08/2024",
+      "boss_1": "Notorious - Dullahan",
+      "boss_2": "Hans - Overclocked"
     },
     "1.1.1": {
       "time_start": "16/08/2024",
-      "time_end": "01/09/2024"
+      "time_end": "01/09/2024",
+      "boss_1": "Notorious - Thanatos",
+      "boss_2": "Hans - Overclocked"
     },
     "1.1.2": {
       "time_start": "01/09/2024",
-      "time_end": "16/09/2024"
+      "time_end": "16/09/2024",
+      "boss_1": "Troublemaker - Wanted Enforcer",
+      "boss_2": "Hans"
     },
     "1.1.3": {
       "time_start": "16/09/2024",
-      "time_end": "01/10/2024"
+      "time_end": "01/10/2024",
+      "boss_1": "Hans - Overclocked",
+      "boss_2": "Rampant Brute"
     },
     "1.2.1": {
       "time_start": "01/10/2024",
-      "time_end": "16/10/2024"
+      "time_end": "16/10/2024",
+      "boss_1": "Notorious - Armored Hati",
+      "boss_2": "Doppelganger - Jane"
     },
     "1.2.2": {
       "time_start": "16/10/2024",
-      "time_end": "01/11/2024"
+      "time_end": "01/11/2024",
+      "boss_1": "Notorious - Dullahan",
+      "boss_2": "Rampant Brute"
     },
     "1.2.3": {
       "time_start": "01/11/2024",
-      "time_end": "16/11/2024"
+      "time_end": "16/11/2024",
+      "boss_1": "Rampant Brute",
+      "boss_2": "Hans"
     },
     "1.3.1": {
       "time_start": "16/11/2024",
-      "time_end": "01/12/2024"
+      "time_end": "01/12/2024",
+      "boss_1": "Typhon Challenger",
+      "boss_2": "Friday"
     },
     "1.3.2": {
       "time_start": "01/12/2024",
-      "time_end": "17/12/2024"
+      "time_end": "17/12/2024",
+      "boss_1": "Hans",
+      "boss_2": "Thracian"
     },
     "1.3.3": {
       "time_start": "17/12/2024",
-      "time_end": "03/01/2025"
+      "time_end": "03/01/2025",
+      "boss_1": "Troublemaker - Wanted Enforcer",
+      "boss_2": "Thracian"
     },
     "1.4.1": {
       "time_start": "03/01/2025",
-      "time_end": "17/01/2025"
+      "time_end": "17/01/2025",
+      "boss_1": "Notorious - Dullahan",
+      "boss_2": "Hans"
     },
     "1.4.2": {
       "time_start": "17/01/2025",
-      "time_end": "31/01/2025"
+      "time_end": "31/01/2025",
+      "boss_1": "Thracian",
+      "boss_2": "Shielded Defender Omega"
     },
     "1.5.1": {
       "time_start": "31/01/2025",
-      "time_end": "14/02/2025"
+      "time_end": "14/02/2025",
+      "boss_1": "Lumberjack",
+      "boss_2": "Notorious - Dullahan"
     },
     "1.5.2": {
       "time_start": "14/02/2025",
-      "time_end": "28/02/2025"
+      "time_end": "28/02/2025",
+      "boss_1": "Hati Pack Leader \u2014 Energized",
+      "boss_2": "Thracian"
     },
     "1.5.3": {
       "time_start": "28/02/2025",
-      "time_end": "14/03/2025"
+      "time_end": "14/03/2025",
+      "boss_1": "Notorious - Dullahan",
+      "boss_2": "Friday - Energized"
     },
     "1.6.1": {
       "time_start": "14/03/2025",
-      "time_end": "28/03/2025"
+      "time_end": "28/03/2025",
+      "boss_1": "Hati Pack Leader \u2014 Energized",
+      "boss_2": "Specialized Assault Bomber"
     },
     "1.6.2": {
       "time_start": "28/03/2025",
-      "time_end": "11/04/2025"
+      "time_end": "11/04/2025",
+      "boss_1": "Doppelganger - Abyssal Enforcer",
+      "boss_2": "Friday"
     },
     "1.6.3": {
       "time_start": "11/04/2025",
-      "time_end": "25/04/2025"
+      "time_end": "25/04/2025",
+      "boss_1": "Shielded Defender Omega",
+      "boss_2": "Palicus"
     },
     "1.7.1": {
       "time_start": "25/04/2025",
-      "time_end": "09/05/2025"
+      "time_end": "09/05/2025",
+      "boss_1": "Terror Raptor",
+      "boss_2": "Hans - Overclocked"
     },
     "1.7.2": {
       "time_start": "09/05/2025",
-      "time_end": "23/05/2025"
+      "time_end": "23/05/2025",
+      "boss_1": "Notorious - Armored Hati",
+      "boss_2": "Palicus"
     },
     "1.7.3": {
       "time_start": "23/05/2025",
-      "time_end": "06/06/2025"
+      "time_end": "06/06/2025",
+      "boss_1": "Notorious - Thanatos",
+      "boss_2": "Tepes"
     },
     "2.0.1": {
       "time_start": "06/06/2025",
-      "time_end": "20/06/2025"
+      "time_end": "20/06/2025",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Tepes"
     },
     "2.0.2": {
       "time_start": "20/06/2025",
-      "time_end": "04/07/2025"
+      "time_end": "04/07/2025",
+      "boss_1": "Hati Pack Leader \u2014 Energized",
+      "boss_2": "Miasmic - Thracian"
     },
     "2.0.3": {
       "time_start": "04/07/2025",
-      "time_end": "18/07/2025"
+      "time_end": "18/07/2025",
+      "boss_1": "Rampant Brute",
+      "boss_2": "Palicus"
     },
     "2.1.1": {
       "time_start": "18/07/2025",
-      "time_end": "01/08/2025"
+      "time_end": "01/08/2025",
+      "boss_1": "Miasmic - Jane",
+      "boss_2": "Miasmic - Thracian"
     },
     "2.1.2": {
       "time_start": "01/08/2025",
-      "time_end": "15/08/2025"
+      "time_end": "15/08/2025",
+      "boss_1": "Sacrifice - Heretic Jester",
+      "boss_2": "Thracian"
     },
     "2.1.3": {
       "time_start": "15/08/2025",
-      "time_end": "29/08/2025"
+      "time_end": "29/08/2025",
+      "boss_1": "Rampant Brute",
+      "boss_2": "Palicus"
     },
     "2.1.4": {
       "time_start": "29/08/2025",
-      "time_end": "12/09/2025"
+      "time_end": "12/09/2025",
+      "boss_1": "Sacrifice - Heretic Jester",
+      "boss_2": "Specialized Assault Bomber"
     },
     "2.2.1": {
       "time_start": "12/09/2025",
-      "time_end": "26/09/2025"
+      "time_end": "26/09/2025",
+      "boss_1": "Specialized Assault Bomber",
+      "boss_2": "Miasmic - Abyssal Enforcer"
     },
     "2.2.2": {
       "time_start": "26/09/2025",
-      "time_end": "10/10/2025"
+      "time_end": "10/10/2025",
+      "boss_1": "Hans",
+      "boss_2": "Miasmic - Doppelganger - The Defector"
     },
     "2.2.3": {
       "time_start": "10/10/2025",
-      "time_end": "24/10/2025"
+      "time_end": "24/10/2025",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Sacrifice - Heretic Jester"
     },
     "2.3.1": {
       "time_start": "24/10/2025",
-      "time_end": "07/11/2025"
+      "time_end": "07/11/2025",
+      "boss_1": "Specialized Assault Bomber",
+      "boss_2": "Palicus"
     },
     "2.3.2": {
       "time_start": "07/11/2025",
-      "time_end": "21/11/2025"
+      "time_end": "21/11/2025",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Haytor"
     },
     "2.3.3": {
       "time_start": "21/11/2025",
-      "time_end": "05/12/2025"
+      "time_end": "05/12/2025",
+      "boss_1": "Miasmic - Thracian",
+      "boss_2": "Miasmic Komano Manato"
     },
     "2.4.1": {
       "time_start": "05/12/2025",
-      "time_end": "19/12/2025"
+      "time_end": "19/12/2025",
+      "boss_1": "Haytor",
+      "boss_2": "Miasmic - Doppelganger - The Defector"
     },
     "2.4.2": {
       "time_start": "19/12/2025",
-      "time_end": "29/12/2025"
+      "time_end": "29/12/2025",
+      "boss_1": "Sacrifice - Covenant Guardian",
+      "boss_2": "Sacrifice - Heretic Jester"
     },
     "2.5.1": {
       "time_start": "29/12/2025",
-      "time_end": "09/01/2026"
+      "time_end": "09/01/2026",
+      "boss_1": "Sacrifice - Covenant Guardian",
+      "boss_2": "Sacrifice - Heretic Jester",
+      "boss_3": "Miasmic Komano Manato"
     },
     "2.5.2": {
       "time_start": "09/01/2026",
-      "time_end": "23/01/2026"
+      "time_end": "23/01/2026",
+      "boss_1": "Miasma Walker - Scorpse",
+      "boss_2": "Miasmic - Terror Raptor",
+      "boss_3": "Miasmic - Thracian"
     },
     "2.5.3": {
       "time_start": "23/01/2026",
-      "time_end": "06/02/2026"
+      "time_end": "06/02/2026",
+      "boss_1": "Miasmic - Doppelganger - The Defector",
+      "boss_2": "Miasmic - Jane",
+      "boss_3": "Doppelganger - Abyssal Enforcer"
     },
     "2.6.1": {
       "time_start": "06/02/2026",
-      "time_end": "20/02/2026"
+      "time_end": "20/02/2026",
+      "boss_1": "Sacrifice - Heretic Jester",
+      "boss_2": "Greta",
+      "boss_3": "Miasma Ravager - Avarus"
     },
     "2.6.2": {
       "time_start": "20/02/2026",
-      "time_end": "06/03/2026"
+      "time_end": "06/03/2026",
+      "boss_1": "Sacrifice - Covenant Guardian",
+      "boss_2": "Miasmic Komano Manato",
+      "boss_3": "Miasma Walker - Scorpse"
     },
     "2.6.3": {
       "time_start": "06/03/2026",
-      "time_end": "20/03/2026"
+      "time_end": "20/03/2026",
+      "boss_1": "Lockspring",
+      "boss_2": "Sacrifice - Covenant Guardian",
+      "boss_3": "Miasmic - Rampant Brute"
     },
     "2.6.4": {
       "time_start": "20/03/2026",
-      "time_end": "03/04/2026"
+      "time_end": "03/04/2026",
+      "boss_1": "Miasmic - Jane",
+      "boss_2": "Miasmic - Thracian",
+      "boss_3": "Haytor"
     },
     "2.7.1": {
       "time_start": "03/04/2026",
-      "time_end": "17/04/2026"
+      "time_end": "17/04/2026",
+      "boss_1": "Lockspring",
+      "boss_2": "Miasmic - Rampant Brute",
+      "boss_3": "Miasmic Komano Manato"
     },
     "2.7.2": {
       "time_start": "17/04/2026",
-      "time_end": "01/05/2026"
+      "time_end": "01/05/2026",
+      "boss_1": "Miasmic - Thracian",
+      "boss_2": "Sacrifice - Heretic Jester",
+      "boss_3": "Haytor"
     },
     "2.7.3": {
       "time_start": "01/05/2026",
-      "time_end": "15/05/2026"
+      "time_end": "15/05/2026",
+      "boss_1": "Miasma Walker - Scorpse",
+      "boss_2": "Miasmic - Terror Raptor",
+      "boss_3": "Miasmic - Rampant Brute"
     },
     "2.8.1": {
       "time_start": "15/05/2026",
-      "time_end": "29/05/2026"
+      "time_end": "29/05/2026",
+      "boss_1": "Miasmic Komano Manato",
+      "boss_2": "Lockspring",
+      "boss_3": "Miasmic - Thracian"
     },
     "2.8.2": {
       "time_start": "29/05/2026",
-      "time_end": "12/06/2026"
+      "time_end": "12/06/2026",
+      "boss_1": "Miasmic - Doppelganger - The Defector",
+      "boss_2": "Miasmic Komano Manato",
+      "boss_3": "Sacrifice - Heretic Jester"
     },
     "2.8.3": {
       "time_start": "12/06/2026",
-      "time_end": "26/06/2026"
+      "time_end": "26/06/2026",
+      "boss_1": "Miasmic Komano Manato",
+      "boss_2": "Sacrifice - Covenant Guardian",
+      "boss_3": "Miasmic - Doppelganger - The Defector"
     },
     "3.0.1": {
       "time_start": "26/06/2026",
-      "time_end": "10/07/2026"
+      "time_end": "10/07/2026",
+      "boss_1": "Miasmic - Abyssal Enforcer",
+      "boss_2": "Mirage Archer Unit",
+      "boss_3": "Miasmic Komano Manato"
     },
     "3.0.2": {
       "time_start": "10/07/2026",
-      "time_end": "24/07/2026"
+      "time_end": "24/07/2026",
+      "boss_1": "Miasmic - Rampant Brute",
+      "boss_2": "Doppelganger - Starlight - Billy",
+      "boss_3": "Lockspring"
     },
     "3.0.3": {
       "time_start": "24/07/2026",
-      "time_end": "07/08/2026"
+      "time_end": "07/08/2026",
+      "boss_1": "Miasmic - Doppelganger - The Defector",
+      "boss_2": "Miasmic - Rampant Brute",
+      "boss_3": "Miasmic Komano Manato"
     },
     "3.1.1": {
       "time_start": "07/08/2026",
-      "time_end": "21/08/2026"
+      "time_end": "21/08/2026",
+      "boss_1": "Metamorphosed - Avarus",
+      "boss_2": "Doppelganger - Starlight - Billy",
+      "boss_3": "Sacrifice - Heretic Jester"
     },
     "3.1.2": {
       "time_start": "21/08/2026",
-      "time_end": "04/09/2026"
+      "time_end": "04/09/2026",
+      "boss_1": "Metamorphosed - Avarus",
+      "boss_2": "Mirage Archer Unit",
+      "boss_3": "Thracian"
     },
     "3.1.3": {
       "time_start": "04/09/2026",
-      "time_end": "18/09/2026"
+      "time_end": "18/09/2026",
+      "boss_1": "Tepes",
+      "boss_2": "Airspace Sentinel",
+      "boss_3": "Lockspring"
     },
     "3.2.1": {
       "time_start": "18/09/2026",
-      "time_end": "02/10/2026"
+      "time_end": "02/10/2026",
+      "boss_1": "Lockspring",
+      "boss_2": "The Decider - Terror Raptor",
+      "boss_3": "Mirage Archer Unit"
     },
     "3.2.2": {
       "time_start": "02/10/2026",
-      "time_end": "16/10/2026"
+      "time_end": "16/10/2026",
+      "boss_1": "Conqueror",
+      "boss_2": "Miasmic Komano Manato",
+      "boss_3": "Doppelganger - Starlight - Billy"
     },
     "3.2.3": {
       "time_start": "16/10/2026",
-      "time_end": "30/10/2026"
+      "time_end": "30/10/2026",
+      "boss_1": "Metamorphosed - Scorpse",
+      "boss_2": "Miasmic - Thracian",
+      "boss_3": "Sacrifice - Covenant Guardian"
     },
     "3.3.1": {
       "time_start": "30/10/2026",
-      "time_end": "13/11/2026"
+      "time_end": "13/11/2026",
+      "boss_1": "Miasma Ravager - Avarus",
+      "boss_2": "Lockspring",
+      "boss_3": "Miasmic Komano Manato"
     },
     "3.3.2": {
       "time_start": "13/11/2026",
-      "time_end": "27/11/2026"
+      "time_end": "27/11/2026",
+      "boss_1": "Airspace Sentinel",
+      "boss_2": "Miasmic - Doppelganger - The Defector",
+      "boss_3": "Haytor"
     },
     "3.3.3": {
       "time_start": "27/11/2026",
-      "time_end": "11/12/2026"
+      "time_end": "11/12/2026",
+      "boss_1": "Conqueror",
+      "boss_2": "Doppelganger - Starlight - Billy",
+      "boss_3": "Miasmic - Thracian"
     }
   },
   "Deadly Assault": {

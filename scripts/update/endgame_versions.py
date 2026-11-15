@@ -1,0 +1,451 @@
+"""Update endgame version data from nanoka."""
+
+# pyright: reportUnknownVariableType=false
+# ruff: noqa: ANN401
+
+import json
+import re
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+import requests
+
+ENDGAME_VERSIONS_PATH = "../../data/versions/endgame_versions.json"
+ENDGAME_VERSION_LABELS_PATH = "../../data/versions/endgame_version_labels.json"
+
+
+@dataclass(frozen=True)
+class EndgameSpec:
+    """Describe one endgame data source."""
+
+    name: str
+    version_path: str
+    metadata_path: str
+    with_bosses: bool
+
+
+@dataclass
+class EndgameContext:
+    """Hold shared state for the endgame update."""
+
+    base_url: str
+    monsters: dict[str, Any]
+    existing: dict[str, Any]
+    labels: dict[str, dict[str, str]]
+
+
+SPECS = (
+    EndgameSpec(
+        name="Shiyu Defense",
+        version_path="en/shiyu/version.json",
+        metadata_path="shiyu.json",
+        with_bosses=False,
+    ),
+    EndgameSpec(
+        name="Deadly Assault",
+        version_path="en/boss/version.json",
+        metadata_path="boss.json",
+        with_bosses=True,
+    ),
+)
+
+
+def _load_from_url(url: str) -> Any:
+    """Load JSON data from a URL."""
+    download = requests.get(url, timeout=20).content.decode("utf-8")
+    return json.loads(download)
+
+
+def format_date(value: str) -> str:
+    """Format an ISO date string as DD/MM/YYYY."""
+    return datetime.strptime(
+        value.split(" ", maxsplit=1)[0],
+        "%Y-%m-%d",
+    ).strftime("%d/%m/%Y")
+
+
+def load_existing_versions() -> dict[str, Any]:
+    """Load the previously generated endgame versions."""
+    try:
+        with open(ENDGAME_VERSIONS_PATH) as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+
+def load_version_labels() -> dict[str, dict[str, str]]:
+    """Load the persistent version ID to label mapping."""
+    try:
+        with open(ENDGAME_VERSION_LABELS_PATH) as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+
+def save_version_labels(labels: dict[str, dict[str, str]]) -> None:
+    """Save the persistent version ID to label mapping."""
+    with open(ENDGAME_VERSION_LABELS_PATH, "w") as out_file:
+        out_file.write(json.dumps(labels, indent=2))
+
+
+def resolve_boss_id(raw_id: int, metadata: dict[str, Any]) -> str | None:
+    """Resolve a boss version ID, including the 3.1 base-ID fallback."""
+    version_id = str(raw_id)
+    if version_id in metadata:
+        return version_id
+    fallback = str(raw_id * 10 + 1)
+    if fallback in metadata:
+        return fallback
+    return None
+
+
+def build_labels_from_groups(
+    kind: str,
+    groups: dict[str, list[int]],
+    metadata: dict[str, Any],
+) -> dict[str, str]:
+    """Build version labels from a version.json group file."""
+    labels: dict[str, str] = {}
+    for patch, raw_ids in groups.items():
+        if kind == "Shiyu Defense" and patch == "static":
+            continue
+        for index, raw_id in enumerate(raw_ids, start=1):
+            version_id = str(raw_id)
+            if kind == "Deadly Assault":
+                resolved = resolve_boss_id(raw_id, metadata)
+                if resolved is None:
+                    print(f"{kind}: version ID {raw_id} not found; skipping")
+                    continue
+                version_id = resolved
+            if version_id not in metadata:
+                print(f"{kind}: version ID {version_id} not found; skipping")
+                continue
+            label = f"{patch}.{index}"
+            if version_id in labels:
+                print(f"{kind}: duplicate version ID {version_id}; skipping {label}")
+                continue
+            labels[version_id] = label
+    return labels
+
+
+def first_monster(zone: dict[str, Any]) -> dict[str, Any] | None:
+    """Return the first monster in a zone, or None."""
+    for room in zone.get("layer_room", {}).values():
+        monster_list = room.get("monster_list", {})
+        if monster_list:
+            return next(iter(monster_list.values()))
+    return None
+
+
+def get_boss_names(
+    version_id: str,
+    context: EndgameContext,
+    detail: dict[str, Any],
+) -> list[str]:
+    """Extract boss names from a boss detail file."""
+    names: list[str] = []
+    modes = sorted(
+        detail.get("modes", []),
+        key=lambda mode: mode.get("zone_type", 0),
+    )
+    for mode in modes:
+        zones = sorted(
+            mode.get("zone", {}).values(),
+            key=lambda zone: zone.get("stage_num", 0),
+        )
+        for zone in zones:
+            monster = first_monster(zone)
+            if monster is None:
+                print(f"{version_id}: no monster found in zone; using Unknown")
+                names.append("Unknown")
+                continue
+            monster_id = str(monster.get("id"))
+            name = context.monsters.get(monster_id, {}).get("en")
+            if not name:
+                name = monster.get("name")
+                print(f"{version_id}: monster {monster_id} missing; using {name!r}")
+            if not name:
+                name = "Unknown"
+                print(f"{version_id}: monster {monster_id} has no name")
+            names.append(str(name))
+    return names
+
+
+def load_detail(
+    base_url: str,
+    version_id: str,
+    *,
+    with_bosses: bool,
+) -> dict[str, Any] | None:
+    """Load a Shiyu or boss detail file."""
+    kind = "boss" if with_bosses else "shiyu"
+    try:
+        data = _load_from_url(f"{base_url}/en/{kind}/{version_id}.json")
+    except (requests.RequestException, json.JSONDecodeError) as exc:
+        print(f"Failed to load {kind} detail for {version_id}: {exc}")
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def build_entry(
+    version_id: str,
+    metadata: dict[str, Any],
+    context: EndgameContext,
+    with_bosses: bool,
+) -> dict[str, str] | None:
+    """Build one version entry with times and optional bosses."""
+    info = metadata[version_id]
+    detail: dict[str, Any] | None = None
+    if info.get("begin") and info.get("end"):
+        time_start = format_date(info["begin"])
+        time_end = format_date(info["end"])
+    else:
+        detail = load_detail(context.base_url, version_id, with_bosses=with_bosses)
+        if detail is None or not detail.get("begin_time") or not detail.get("end_time"):
+            print(f"{version_id}: missing begin/end times; skipping")
+            return None
+        time_start = format_date(detail["begin_time"])
+        time_end = format_date(detail["end_time"])
+    entry = {"time_start": time_start, "time_end": time_end}
+    if with_bosses:
+        if detail is None:
+            detail = load_detail(context.base_url, version_id, with_bosses=True)
+        if detail is None:
+            print(f"{version_id}: missing boss detail; skipping")
+            return None
+        for index, name in enumerate(
+            get_boss_names(version_id, context, detail),
+            start=1,
+        ):
+            entry[f"boss_{index}"] = name
+    return entry
+
+
+def seed_labels(
+    kind: str,
+    missing_ids: list[str],
+    metadata: dict[str, Any],
+    context: EndgameContext,
+    used_labels: set[str],
+) -> list[str]:
+    """Seed labels from the existing output by exact date match."""
+    remaining: list[str] = []
+    seeded = False
+    existing_versions = context.existing.get(kind, {})
+    for version_id in missing_ids:
+        info = metadata[version_id]
+        if not info.get("begin") or not info.get("end"):
+            remaining.append(version_id)
+            continue
+        time_start = format_date(info["begin"])
+        time_end = format_date(info["end"])
+        matches = [
+            label
+            for label, entry in existing_versions.items()
+            if entry.get("time_start") == time_start
+            and entry.get("time_end") == time_end
+            and label not in used_labels
+        ]
+        if len(matches) != 1:
+            remaining.append(version_id)
+            continue
+        label = matches[0]
+        context.labels.setdefault(kind, {})[version_id] = label
+        used_labels.add(label)
+        seeded = True
+        print(f"Seeded {kind} {version_id} -> {label} from existing output")
+    if seeded:
+        save_version_labels(context.labels)
+    return remaining
+
+
+def get_next_phase(patch: str, used_labels: set[str]) -> int:
+    """Return the next phase number for a patch."""
+    prefix = f"{patch}."
+    phases = [
+        int(label.removeprefix(prefix))
+        for label in used_labels
+        if label.startswith(prefix) and label.removeprefix(prefix).isdigit()
+    ]
+    return max(phases, default=0) + 1
+
+
+def parse_patch_count(value: str) -> tuple[str, int] | None:
+    """Parse a '<major>.<minor> <count>' prompt answer."""
+    parts = value.replace(":", " ").replace("=", " ").split()
+    if len(parts) != 2:
+        return None
+    patch, count_text = parts
+    if not re.fullmatch(r"\d+\.\d+", patch):
+        return None
+    if not count_text.isdigit():
+        return None
+    count = int(count_text)
+    if count < 1:
+        return None
+    return patch, count
+
+
+def prompt_for_labels(
+    kind: str,
+    missing_ids: list[str],
+    metadata: dict[str, Any],
+    context: EndgameContext,
+    used_labels: set[str],
+) -> None:
+    """Prompt for labels of version IDs missing from version.json."""
+    remaining = sorted(
+        missing_ids,
+        key=lambda version_id: metadata[version_id].get("begin", ""),
+    )
+    mapping = context.labels.setdefault(kind, {})
+    while remaining:
+        print(f"\n{kind}: unlabeled version IDs:")
+        for version_id in remaining:
+            info = metadata[version_id]
+            print(f"  {version_id}: {info.get('begin', '?')} - {info.get('end', '?')}")
+        answer = input(
+            "Patch and count for the earliest IDs (e.g. '3.4 2'), or 'skip': ",
+        ).strip()
+        if answer.lower() == "skip":
+            print(f"Skipping {len(remaining)} unlabeled {kind} ID(s).")
+            print("They will be asked again next run.")
+            break
+        parsed = parse_patch_count(answer)
+        if parsed is None:
+            print("Invalid input. Use '<major>.<minor> <count>' or 'skip'.")
+            continue
+        patch, count = parsed
+        if count > len(remaining):
+            print(f"Count {count} exceeds the {len(remaining)} remaining ID(s).")
+            continue
+        next_phase = get_next_phase(patch, used_labels)
+        assignments: list[tuple[str, str]] = []
+        for offset in range(count):
+            version_id = remaining[offset]
+            label = f"{patch}.{next_phase + offset}"
+            mapping[version_id] = label
+            used_labels.add(label)
+            assignments.append((version_id, label))
+        save_version_labels(context.labels)
+        saved = ", ".join(
+            f"{version_id} -> {label}" for version_id, label in assignments
+        )
+        print("Saved: " + saved)
+        remaining = remaining[count:]
+
+
+def sort_entries(entries: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    """Sort entries by version label."""
+    return {
+        label: entries[label]
+        for label in sorted(
+            entries,
+            key=lambda label: tuple(int(part) for part in label.split(".")),
+        )
+    }
+
+
+def warn_date_changes(
+    existing: dict[str, Any],
+    new_entries: dict[str, dict[str, dict[str, str]]],
+) -> None:
+    """Print date changes compared with the previous output."""
+    for kind, versions in new_entries.items():
+        old_versions = existing.get(kind, {})
+        for label, entry in versions.items():
+            old_entry = old_versions.get(label)
+            if old_entry is None:
+                continue
+            for key in ("time_start", "time_end"):
+                old_value = old_entry.get(key)
+                new_value = entry.get(key)
+                if old_value != new_value:
+                    print(f"{kind} {label} {key}: {old_value} -> {new_value}")
+
+
+def build_endgame(
+    spec: EndgameSpec,
+    groups: dict[str, list[int]],
+    metadata: dict[str, Any],
+    context: EndgameContext,
+) -> dict[str, dict[str, str]]:
+    """Build all entries for one endgame type."""
+    version_labels = build_labels_from_groups(spec.name, groups, metadata)
+    used_labels = set(version_labels.values())
+    mapping = context.labels.setdefault(spec.name, {})
+
+    relevant_ids = [
+        version_id
+        for version_id, info in metadata.items()
+        if version_id not in version_labels
+        and (spec.name != "Shiyu Defense" or info.get("en") == "Critical Node")
+    ]
+
+    unlabeled_ids: list[str] = []
+    for version_id in relevant_ids:
+        label = mapping.get(version_id)
+        if label is None:
+            unlabeled_ids.append(version_id)
+            continue
+        if not re.fullmatch(r"\d+\.\d+\.\d+", label):
+            print(f"Invalid label for {version_id}: {label!r}; ignoring")
+            del mapping[version_id]
+            unlabeled_ids.append(version_id)
+            continue
+        if label in used_labels:
+            print(f"Dropping conflicting label for {version_id}: {label}")
+            del mapping[version_id]
+            unlabeled_ids.append(version_id)
+            continue
+        used_labels.add(label)
+
+    unlabeled_ids = seed_labels(
+        spec.name,
+        unlabeled_ids,
+        metadata,
+        context,
+        used_labels,
+    )
+    if unlabeled_ids:
+        prompt_for_labels(
+            spec.name,
+            unlabeled_ids,
+            metadata,
+            context,
+            used_labels,
+        )
+
+    entries: dict[str, dict[str, str]] = {}
+    for version_id, label in version_labels.items():
+        entry = build_entry(version_id, metadata, context, spec.with_bosses)
+        if entry is not None:
+            entries[label] = entry
+    for version_id in relevant_ids:
+        label = mapping.get(version_id)
+        if label is None:
+            continue
+        entry = build_entry(version_id, metadata, context, spec.with_bosses)
+        if entry is not None:
+            entries[label] = entry
+    return sort_entries(entries)
+
+
+def update_endgame_versions(live_version: str) -> dict[str, dict[str, dict[str, str]]]:
+    """Update endgame version data from nanoka."""
+    base_url = f"https://static.nanoka.cc/zzz/{live_version}"
+    context = EndgameContext(
+        base_url=base_url,
+        monsters=_load_from_url(f"{base_url}/monster.json"),
+        existing=load_existing_versions(),
+        labels=load_version_labels(),
+    )
+    save_entries: dict[str, dict[str, dict[str, str]]] = {}
+    for spec in SPECS:
+        groups = _load_from_url(f"{base_url}/{spec.version_path}")
+        metadata = _load_from_url(f"{base_url}/{spec.metadata_path}")
+        save_entries[spec.name] = build_endgame(spec, groups, metadata, context)
+    save_version_labels(context.labels)
+    warn_date_changes(context.existing, save_entries)
+    return save_entries

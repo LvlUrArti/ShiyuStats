@@ -1,6 +1,6 @@
 """Update data from hakushin."""
 
-# ruff: noqa: N815, ANN401, D101
+# ruff: noqa: ANN401
 
 import json
 import re
@@ -9,6 +9,7 @@ from typing import Any
 
 import requests
 from agent_scraper import scrape_wiki_chars
+from endgame_versions import update_endgame_versions
 from merge_characters import merge_characters
 from pydantic import BaseModel
 
@@ -211,54 +212,10 @@ with open("../../data/bangboos.json", "w") as out_file:
     out_file.write(json.dumps(bangboos, indent=4))
 
 
-class VersionEnemy(BaseModel):
-    id: str
-    type: int
-
-
-class EndgameConfig(BaseModel):
-    versionTime: str
-    versionEnemies: list[VersionEnemy] | dict[str, Any]
-
-
-enemies: dict[str, dict[str, str]] = load_from_url(
-    "https://raw.githubusercontent.com/spiritfxxxx/buhflipexplode-src/refs/heads/main/assets/zzz/enemies.json",
-)
-
-
-def add_endgame(versions_dict: dict[str, dict[str, Any]]) -> dict[str, dict[str, str]]:
-    """Add endgame versions."""
-    versions: dict[str, dict[str, Any]] = {}
-    for version, version_item in versions_dict.items():
-        config = EndgameConfig(**version_item)
-        version_time = config.versionTime
-        if version_time != "xx/xx/20xx - xx/xx/20xx":
-            versions[version] = {
-                "time_start": version_time.split(" - ")[0],
-                "time_end": version_time.split(" - ")[1],
-            }
-
-            if isinstance(config.versionEnemies, list):
-                for i, enemy in enumerate(config.versionEnemies):
-                    versions[version][f"boss_{i + 1}"] = enemies[enemy.id]["name"]
-    return versions
-
-
 # Endgame versions update
-save_entries: dict[str, dict[str, dict[str, str]]] = {}
-
-sd_data: list[dict[str, dict[str, dict[str, str]]]] = load_from_url(
-    "https://raw.githubusercontent.com/spiritfxxxx/buhflipexplode-src/refs/heads/main/zzz/sd/sd-versions.json",
+save_entries: dict[str, dict[str, dict[str, str]]] = update_endgame_versions(
+    live_version,
 )
-for entry in sd_data:
-    name = str(entry["name"])
-    if name == "Critical Node":
-        save_entries["Shiyu Defense"] = add_endgame(entry["versions"])
-
-da_data: dict[str, dict[str, str]] = load_from_url(
-    "https://raw.githubusercontent.com/spiritfxxxx/buhflipexplode-src/refs/heads/main/zzz/da/da-versions.json",
-)
-save_entries["Deadly Assault"] = add_endgame(da_data)
 
 with open("../../data/versions/endgame_versions.json", "w") as out_file:
     out_file.write(json.dumps(save_entries, indent=2))

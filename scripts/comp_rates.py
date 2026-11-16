@@ -236,7 +236,6 @@ class CompTally:
         if comp_tuple not in self.comps:
             self.comps[comp_tuple] = CompUsage(comp)
         usage = self.comps[comp_tuple]
-        usage.uses += 1
         usage.players.add(comp.player)
 
         if comp.bangboo:
@@ -248,6 +247,7 @@ class CompTally:
             whale_comp == (WHALE_ONLY or GIGA_WHALE_ONLY)
             and giga_whale == GIGA_WHALE_ONLY
         ) and (not F2P_ONLY or f2p_comp):
+            usage.uses += 1
             usage.round_num_dict[comp.room.stage].append(comp.round_num)
             avg_round_stage[str(comp.room.stage)].append(comp.round_num)
 
@@ -348,11 +348,11 @@ def _record_duos(
     for duo in permutations(comp.characters, 2):
         if duo not in duos_dict:
             duos_dict[duo] = cu.RoundApp()
-        duos_dict[duo].app_flat += 1
         if (
             whale_comp == (WHALE_ONLY or GIGA_WHALE_ONLY)
             and giga_whale == GIGA_WHALE_ONLY
         ):
+            duos_dict[duo].app_flat += 1
             duos_dict[duo].round_list[comp.room.stage].append(comp.round_num)
 
 
@@ -363,12 +363,12 @@ def _finalize_duo_rates(
     """Calculate each duo's appearance rate and average round."""
     return_duos: dict[str, dict[str, cu.RoundApp]] = {}
     for duo, cur_duo in duos_dict.items():
-        if usage[duo[0]].app_flat <= 0:
+        if usage[duo[0]].app_flat_exclude <= 0:
             continue
 
         # Calculate the appearance rate of the duo by dividing the appearance count
         # of the duo with the appearance count of the first character
-        cur_duo.app = round(cur_duo.app_flat * 100 / usage[duo[0]].app_flat, 2)
+        cur_duo.app = round(cur_duo.app_flat * 100 / usage[duo[0]].app_flat_exclude, 2)
         cur_duo.app_flat = 0
         avg_round: list[float] = []
         for room_num in range(1, 8):
@@ -408,11 +408,7 @@ def used_duos(
             comp.char_cons,
             all_players[comp.player].owned,
         )
-        if (
-            (WHALE_ONLY and not whale_comp)
-            or (GIGA_WHALE_ONLY and not giga_whale)
-            or (giga_whale and WHALE_ONLY)
-        ):
+        if (WHALE_ONLY and not whale_comp) or (GIGA_WHALE_ONLY and not giga_whale):
             continue
 
         _record_duos(duos_dict, comp, whale_comp, giga_whale)

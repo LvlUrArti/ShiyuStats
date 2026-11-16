@@ -17,6 +17,7 @@ from comp_rates_config import (
     DEFAULT_ROUND,
     DUOS_RESULT_PATH,
     F2P_ONLY,
+    GIGA_WHALE_ONLY,
     WHALE_ONLY,
     app_rate_threshold,
     app_rate_threshold_round,
@@ -217,6 +218,8 @@ def comp_usages_write(
         filename = filename + "_C1"
     elif F2P_ONLY:
         filename = filename + "_E0S0"
+    elif GIGA_WHALE_ONLY:
+        filename = filename + "_C6"
 
     if floor:
         with open(
@@ -267,6 +270,8 @@ def duo_write(
 
     if WHALE_ONLY:
         filename = filename + "_C1"
+    elif GIGA_WHALE_ONLY:
+        filename = filename + "_C6"
 
     with open(f"../{DUOS_RESULT_PATH}/{filename}.csv", "w", newline="") as f:
         csv_writer = csv.writer(f)
@@ -402,6 +407,8 @@ def char_usages_write(
         filename = filename + "_C1"
     elif F2P_ONLY:
         filename = filename + "_E0S0"
+    elif GIGA_WHALE_ONLY:
+        filename = filename + "_C6"
 
     app_fields = (
         ["app_rate", "app_rate_m0", "diff"]

@@ -14,6 +14,7 @@ from comp_rates_config import (
     CONS_LIMIT,
     DEFAULT_ROUND,
     F2P_ONLY,
+    GIGA_WHALE_ONLY,
     WHALE_ONLY,
     one_stage,
     sig_weaps,
@@ -129,11 +130,17 @@ class AppearanceTally:
         )
         # >E2 clears should still be included to calculate
         # characters' average score for all eidolons
-        if (WHALE_ONLY and (giga_whale or not whale_comp)) or (
-            F2P_ONLY and (not f2p_comp or whale_comp)
+        if (
+            (WHALE_ONLY and (giga_whale or not whale_comp))
+            or (GIGA_WHALE_ONLY and not giga_whale)
+            or (F2P_ONLY and (not f2p_comp or whale_comp))
         ):
             return
-        track_rounds = whale_comp == WHALE_ONLY and (not F2P_ONLY or f2p_comp)
+        track_rounds = (
+            whale_comp == (WHALE_ONLY or GIGA_WHALE_ONLY)
+            and giga_whale == GIGA_WHALE_ONLY
+            and (not F2P_ONLY or f2p_comp)
+        )
 
         for char in comp.characters:
             app_char = self.app[char]
@@ -146,9 +153,6 @@ class AppearanceTally:
                     user_round,
                 )
                 app_char.cons_avg += char_con
-
-            if giga_whale:
-                continue
 
             if self.one_stage_mode:
                 self.user_chars[char].add(user.player)

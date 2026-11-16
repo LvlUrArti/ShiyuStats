@@ -94,6 +94,7 @@ def main(add_args: list[str] | None = None) -> None:
     run_parallel(
         [
             [exe, "comp_rates.py", "-w", "-m", "sd", *add_args],
+            [exe, "comp_rates.py", "-gw", "-m", "sd", *add_args],
             [exe, "comp_rates.py", "-f", "-m", "sd", *add_args],
             [exe, "comp_rates.py", "-a", "-m", "sd", *add_args],
         ],
@@ -103,6 +104,7 @@ def main(add_args: list[str] | None = None) -> None:
     run_parallel(
         [
             [exe, "comp_rates.py", "-w", "-m", "da", *add_args],
+            [exe, "comp_rates.py", "-gw", "-m", "da", *add_args],
             [exe, "comp_rates.py", "-f", "-m", "da", *add_args],
             [exe, "comp_rates.py", "-a", "-m", "da", *add_args],
         ],

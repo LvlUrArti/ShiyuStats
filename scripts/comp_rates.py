@@ -16,6 +16,7 @@ from comp_rates_config import (
     BASE_RESULT_PATH,
     DEFAULT_ROUND,
     F2P_ONLY,
+    GIGA_WHALE_ONLY,
     WHALE_ONLY,
     all_stages,
     char_infographics,
@@ -103,7 +104,7 @@ def _run_comp_usages_per_stage() -> None:
         first_node = Stage.from_string(room).node == 1
         comp_usages([room], filename=room, sample_room=room if first_node else None)
 
-    if not WHALE_ONLY and not F2P_ONLY:
+    if not WHALE_ONLY and not GIGA_WHALE_ONLY and not F2P_ONLY:
         with open(f"../{BASE_RESULT_PATH}/demographic.json", "w") as out_file:
             out_file.write(json.dumps(sample_size, indent=2))
 
@@ -215,19 +216,20 @@ class CompTally:
 
         if (
             (WHALE_ONLY and not whale_comp)
+            or (GIGA_WHALE_ONLY and not giga_whale)
             or (F2P_ONLY and (not f2p_comp or whale_comp))
-            or giga_whale
             or comp.flag_cheat
         ):
             return
 
-        self._record_use(comp, comp_tuple, whale_comp, f2p_comp)
+        self._record_use(comp, comp_tuple, whale_comp, giga_whale, f2p_comp)
 
     def _record_use(
         self,
         comp: Composition,
         comp_tuple: tuple[str, ...],
         whale_comp: bool,
+        giga_whale: bool,
         f2p_comp: bool,
     ) -> None:
         """Add one use, its bangboo, and its round data to the tally."""
@@ -242,7 +244,10 @@ class CompTally:
 
         if whale_comp:
             usage.whale_count.add(comp.player)
-        if whale_comp == WHALE_ONLY and (not F2P_ONLY or f2p_comp):
+        if (
+            whale_comp == (WHALE_ONLY or GIGA_WHALE_ONLY)
+            and giga_whale == GIGA_WHALE_ONLY
+        ) and (not F2P_ONLY or f2p_comp):
             usage.round_num_dict[comp.room.stage].append(comp.round_num)
             avg_round_stage[str(comp.room.stage)].append(comp.round_num)
 
@@ -335,6 +340,7 @@ def _record_duos(
     duos_dict: dict[tuple[str, str], cu.RoundApp],
     comp: Composition,
     whale_comp: bool,
+    giga_whale: bool,
 ) -> None:
     """Record every ordered pair in a composition."""
     # Permutate the duos, for example if Ganyu and Xiangling are used,
@@ -343,7 +349,10 @@ def _record_duos(
         if duo not in duos_dict:
             duos_dict[duo] = cu.RoundApp()
         duos_dict[duo].app_flat += 1
-        if whale_comp == WHALE_ONLY:
+        if (
+            whale_comp == (WHALE_ONLY or GIGA_WHALE_ONLY)
+            and giga_whale == GIGA_WHALE_ONLY
+        ):
             duos_dict[duo].round_list[comp.room.stage].append(comp.round_num)
 
 
@@ -399,10 +408,14 @@ def used_duos(
             comp.char_cons,
             all_players[comp.player].owned,
         )
-        if (WHALE_ONLY and not whale_comp) or giga_whale:
+        if (
+            (WHALE_ONLY and not whale_comp)
+            or (GIGA_WHALE_ONLY and not giga_whale)
+            or (giga_whale and WHALE_ONLY)
+        ):
             continue
 
-        _record_duos(duos_dict, comp, whale_comp)
+        _record_duos(duos_dict, comp, whale_comp, giga_whale)
 
     sorted_duos = dict(
         sorted(duos_dict.items(), key=lambda t: t[1].app_flat, reverse=True),

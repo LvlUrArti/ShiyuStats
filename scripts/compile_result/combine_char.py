@@ -311,7 +311,7 @@ def get_previous_mode_phase(mode: str) -> str:
 adversity_mode = "2-1" in mode_configs["da"].all_stages
 
 # Format: (key suffix, file suffix) - empty string means base variant
-VARIANTS = [("", ""), ("_e1", "_C1"), ("_s0", "_E0S0")]
+VARIANTS = [("", ""), ("_e1", "_C1"), ("_e6", "_C6"), ("_s0", "_E0S0")]
 
 # Format: {mode: [(boss number, room id), ...]}
 BOSS_ROOMS: dict[str, list[tuple[int, str]]] = {
@@ -597,7 +597,7 @@ def process_chars() -> None:
             return 0
         return 0.0 if "app_rate" in attr else DEFAULT_SCORE
 
-    variants = ["", "_e1", "_s0"]
+    variants = ["", "_e1", "_e6", "_s0"]
     fields = ["app_rate", "avg_round"]
 
     output_data: list[dict[str, float | str]] = []

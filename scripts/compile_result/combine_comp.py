@@ -22,9 +22,13 @@ for file_name in file_names:
     with open(f"{combine_path}_C1.json") as f:
         team_m1_data = json.load(f)
 
+    with open(f"{combine_path}_C6.json") as f:
+        team_m6_data = json.load(f)
+
     # Create a dictionary to store the matched teams
     matched_teams: dict[tuple[str | float, ...], dict[str, str | float]] = {}
     matched_teams_m1: dict[tuple[str | float, ...], dict[str, str | float]] = {}
+    matched_teams_m6: dict[tuple[str | float, ...], dict[str, str | float]] = {}
     output_teams: dict[tuple[str | float, ...], dict[str, str | float]] = {}
 
     # Iterate over the team_data and create a tuple key for each team
@@ -44,6 +48,14 @@ for file_name in file_names:
         )
         matched_teams_m1[team_key] = team
 
+    for team in team_m6_data:
+        team_key = (
+            team["char_one"],
+            team["char_two"],
+            team["char_three"],
+        )
+        matched_teams_m6[team_key] = team
+
     # Iterate over the matched_teams_m1 and add the avg_round to the matched teams
     for team_key, matched_team in matched_teams.items():
         if team_key in matched_teams_m1:
@@ -53,9 +65,17 @@ for file_name in file_names:
             matched_team["app_rate_m1"] = 0
             matched_team["avg_round_m1"] = exclude_value
 
+        if team_key in matched_teams_m6:
+            matched_team["app_rate_m6"] = matched_teams_m6[team_key]["app_rate"]
+            matched_team["avg_round_m6"] = matched_teams_m6[team_key]["avg_round"]
+        else:
+            matched_team["app_rate_m6"] = 0
+            matched_team["avg_round_m6"] = exclude_value
+
         if (
             matched_team["avg_round_m1"] == exclude_value
             and matched_team["avg_round"] == exclude_value
+            and matched_team["avg_round_m6"] == exclude_value
         ):
             continue
 
@@ -69,3 +89,4 @@ for file_name in file_names:
 
     send2trash(f"{combine_path}.json")
     send2trash(f"{combine_path}_C1.json")
+    send2trash(f"{combine_path}_C6.json")

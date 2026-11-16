@@ -22,12 +22,16 @@ parser.add_argument("-t", "--top", action="store_true")
 parser.add_argument("-cht", "--chars_top", action="store_true")
 parser.add_argument("-ct", "--comps_top", action="store_true")
 parser.add_argument("-w", "--whale", action="store_true")
+parser.add_argument("-gw", "--giga-whale", action="store_true")
 parser.add_argument("-f", "--f2p", action="store_true")
 # Prompt for real data (hf data)
 parser.add_argument("-y", "--yes", action="store_true")
 parser.add_argument("-n", "--no", action="store_true")
 
 args = parser.parse_args()
+
+if sum((args.whale, args.giga_whale, args.f2p)) > 1:
+    parser.error("-w/--whale, -gw/--giga-whale, and -f/--f2p are mutually exclusive")
 
 RECENT_PHASE: str = args.version or "3.3.2"
 
@@ -253,6 +257,7 @@ skip_self = False
 skip_random = False
 WHALE_ONLY: bool = args.whale
 F2P_ONLY: bool = args.f2p
+GIGA_WHALE_ONLY: bool = args.giga_whale
 
 # Char infographics should be separated from overall comp rankings
 run_commands = {
@@ -272,7 +277,7 @@ if args.top or args.f2p:
         "Char usages for each stage",
     }
 
-if args.whale:
+if args.whale or args.giga_whale:
     run_commands = {
         "Char usages 8 - 10",
         "Char usages for each stage",

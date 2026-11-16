@@ -18,11 +18,7 @@ ignore = [
   "DTZ006",   # Use of naive datetime
   "DTZ007",   # Use of naive datetime
   # Rules below should be enabled again
-  "PLW0603", # Using the global statement
   "PLR2004", # Magic value used in comparison
-  "C901",    # Complexity
-  "PLR0912", # Too many branches
-  "PLR0915", # Too many statements
 ]
 # Enforce typing-related rules
 [tool.pyright]

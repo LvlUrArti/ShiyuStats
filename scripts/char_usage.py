@@ -1,9 +1,12 @@
-"""Compile all HSR character data."""
+"""Compile all ZZZ character data."""
 
 # pyright: reportUnknownVariableType=false, reportMissingTypeStubs=false
+from __future__ import annotations
+
 import warnings
 from itertools import chain
 from statistics import mean, stdev
+from typing import TYPE_CHECKING
 
 from comp_rates_config import (
     BOOS_INFO,
@@ -15,8 +18,11 @@ from comp_rates_config import (
     one_stage,
     sig_weaps,
 )
-from player_phase import PlayerPhase
 from scipy.stats import skew, trim_mean
+
+if TYPE_CHECKING:
+    from composition import Composition, Stage
+    from player_phase import OwnedChars, PlayerPhase
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 SKEW_LIMIT = 0.8
@@ -54,298 +60,289 @@ class CharApp(RoundApp):
         self.cons_freq = {i: RoundApp() for i in range(7)}
 
 
+def classify_comp(
+    characters: list[str] | tuple[str, ...],
+    char_cons: dict[str, int] | None,
+    owned: dict[str, OwnedChars],
+) -> tuple[bool, bool, bool]:
+    """Return whether a comp is whale, giga-whale, and F2P."""
+    whale_comp = False
+    giga_whale = False
+    f2p_comp = True
+    for char in characters:
+        if (
+            CHARS_INFO[char].availability == "Limited S"
+            and char_cons
+            and char_cons[char] > 0
+        ):
+            whale_comp = True
+            if char_cons[char] > CONS_LIMIT:
+                giga_whale = True
+        if f2p_comp and char in owned and owned[char].weapon in sig_weaps:
+            f2p_comp = False
+    return whale_comp, giga_whale, f2p_comp
+
+
 def appearances(
     users: dict[str, PlayerPhase],
     chambers: list[str],
     info_char: bool = False,
 ) -> tuple[dict[str, CharApp], dict[str, CharApp]]:
     """Calculate appearance data for each character."""
-    app: dict[str, CharApp] = {}
-    user_chars: dict[str, set[str]] = {}
-    app_boos: dict[str, CharApp] = {}
-    user_boos: dict[str, set[str]] = {}
-
-    all_uids = set[str]()
-    cheated_uids = set[str]()
-
-    for character in CHARS_INFO:
-        user_chars[character] = set()
-        app[character] = CharApp()
-    for boo in BOOS_INFO:
-        user_boos[boo] = set()
-        app_boos[boo] = CharApp()
-
-    # There's probably a better way to cache these things
+    tally = AppearanceTally(chambers, info_char)
     for user in users.values():
         for chamber, cur_user in user.chambers.items():
-            if str(chamber) not in chambers or not cur_user.valid_clear:
-                continue
-            whale_comp = False
-            giga_whale = False
-            f2p_comp = True
+            if str(chamber) in chambers and cur_user.valid_clear:
+                tally.record_chamber(user, cur_user, chamber)
+    tally.finalize()
+    return (tally.app, tally.app_boos)
 
-            for char in cur_user.characters:
-                if (
-                    CHARS_INFO[char].availability == "Limited S"
-                    and cur_user.char_cons
-                    and cur_user.char_cons[char] > 0
-                ):
-                    whale_comp = True
-                    if cur_user.char_cons[char] > CONS_LIMIT:
-                        giga_whale = True
-                if char in user.owned and user.owned[char].weapon in sig_weaps:
-                    f2p_comp = False
-            if cur_user.flag_cheat:
-                cheated_uids.add(user.player)
-                continue
 
-            all_uids.add(user.player)
+class AppearanceTally:
+    """Accumulate appearance data for characters and bangboos."""
 
-            # >E2 clears should still be included to calculate
-            # characters' average score for all eidolons
-            if (WHALE_ONLY and (giga_whale or not whale_comp)) or (
-                F2P_ONLY and (not f2p_comp or whale_comp)
-            ):
-                continue
+    def __init__(self, chambers: list[str], info_char: bool) -> None:
+        """Create the empty containers and remember the report scope."""
+        self.one_stage_mode = chambers == one_stage
+        self.info_char = info_char
+        self.app = {character: CharApp() for character in CHARS_INFO}
+        self.user_chars = {character: set[str]() for character in CHARS_INFO}
+        self.app_boos = {boo: CharApp() for boo in BOOS_INFO}
+        self.user_boos = {boo: set[str]() for boo in BOOS_INFO}
+        self.uids = set[str]()
 
-            cur_chamber = chamber.stage
-            for char in cur_user.characters:
-                user_round = cur_user.round_num
+    def record_chamber(  # noqa: C901
+        self,
+        user: PlayerPhase,
+        comp: Composition,
+        chamber: Stage,
+    ) -> None:
+        """Record every character and bangboo in one valid chamber clear."""
+        if comp.flag_cheat:
+            return
+        self.uids.add(user.player)
 
-                app[char].app_flat_all += 1
-                if cur_user.char_cons and chambers == one_stage:
-                    char_con = cur_user.char_cons[char]
-                    app[char].cons_freq[char_con].app_flat += 1
-                    app[char].cons_freq[char_con].round_list[cur_chamber].append(
-                        user_round,
-                    )
-                    app[char].cons_avg += char_con
-
-                if giga_whale:
-                    continue
-
-                # to print the amount of players using a character,
-                # for char infographics
-                if chambers == one_stage:
-                    user_chars[char].add(user.player)
-
-                app[char].app_flat += 1
-                if whale_comp == WHALE_ONLY and (not F2P_ONLY or f2p_comp):
-                    app[char].app_flat_exclude += 1
-
-                if whale_comp == WHALE_ONLY and (not F2P_ONLY or f2p_comp):
-                    if CHARS_INFO[char].availability == "Limited S":
-                        app[char].cons_freq[0].round_list[cur_chamber].append(
-                            cur_user.round_num,
-                        )
-                    app[char].round_list[cur_chamber].append(cur_user.round_num)
-                # In case of character in comp data missing from character data
-                if chambers != one_stage:
-                    continue
-                if char not in user.owned:
-                    continue
-                app[char].owned += 1
-
-                weapon = user.owned[char].weapon
-                if weapon != "":
-                    if weapon not in app[char].weap_freq:
-                        app[char].weap_freq[weapon] = RoundApp()
-                    app[char].weap_freq[weapon].app_flat += 1
-                    if not whale_comp:
-                        app[char].weap_freq[weapon].round_list[cur_chamber].append(
-                            cur_user.round_num,
-                        )
-
-                artifact = user.owned[char].artifacts
-                if artifact != "":
-                    if artifact not in app[char].arti_freq:
-                        app[char].arti_freq[artifact] = RoundApp()
-                    app[char].arti_freq[artifact].app_flat += 1
-                    if not whale_comp:
-                        app[char].arti_freq[artifact].round_list[cur_chamber].append(
-                            cur_user.round_num,
-                        )
-
-            boo = cur_user.bangboo
-            if boo:
-                if chambers == one_stage:
-                    user_boos[boo].add(user.player)
-                app_boos[boo].app_flat += 1
-
-                if whale_comp == WHALE_ONLY and (not F2P_ONLY or f2p_comp):
-                    app_boos[boo].round_list[cur_chamber].append(cur_user.round_num)
-
-    total = len(all_uids) / 100.0
-    for char, char_item in chain(app.items(), app_boos.items()):
-        if total > 0:
-            char_item.app = round(char_item.app_flat / total, 2)
-            char_item.app_exclude = round(char_item.app_flat_exclude / total, 2)
-        if char_item.app_flat >= 20:
-            avg_round: list[float] = []
-            std_dev_round: list[float] = []
-            uses_room: dict[int, int] = {}
-
-            for room_num in range(1, 8):
-                round_list = char_item.round_list[room_num]
-                if round_list:
-                    uses_room[room_num] = len(round_list)
-                    if len(round_list) > 1:
-                        std_dev_round.append(stdev(round_list))
-
-                        skewness = skew(round_list, axis=0, bias=True)
-                        if abs(skewness) > SKEW_LIMIT:
-                            avg_round.append(trim_mean(round_list, 0.25))
-                        else:
-                            avg_round.append(mean(round_list))
-                    else:
-                        std_dev_round.append(0)
-                        avg_round.append(mean(round_list))
-
-            is_count_cycles = True
-            if not uses_room:
-                is_count_cycles = False
-            elif chambers == one_stage:
-                char_item.sample_app_flat = uses_room[int(one_stage[0][0])]
-            for uses_room_num in uses_room.values():
-                if uses_room_num < 10:
-                    is_count_cycles = False
-                    break
-
-            # if avg_round:
-            if is_count_cycles:
-                char_item.round = round(mean(avg_round))
-                char_item.std_dev_round = round(mean(std_dev_round))
-            else:
-                char_item.round = DEFAULT_ROUND
-        else:
-            char_item.round = DEFAULT_ROUND
-
-        char_item.sample = len(
-            user_chars[char] if char in user_chars else user_boos[char],
+        whale_comp, giga_whale, f2p_comp = classify_comp(
+            comp.characters,
+            comp.char_cons,
+            user.owned,
         )
+        # >E2 clears should still be included to calculate
+        # characters' average score for all eidolons
+        if (WHALE_ONLY and (giga_whale or not whale_comp)) or (
+            F2P_ONLY and (not f2p_comp or whale_comp)
+        ):
+            return
+        track_rounds = whale_comp == WHALE_ONLY and (not F2P_ONLY or f2p_comp)
 
-        if chambers != one_stage:
-            continue
-        # Calculate constellations
-        if char_item.app_flat_all > 0:
-            char_item.cons_avg = round(char_item.cons_avg / char_item.app_flat_all, 2)
-        for cons_freq in char_item.cons_freq.values():
-            if cons_freq.app_flat > 0:
-                cons_freq.app = round(
-                    cons_freq.app_flat / char_item.app_flat_all * 100,
-                    2,
+        for char in comp.characters:
+            app_char = self.app[char]
+            user_round = comp.round_num
+            app_char.app_flat_all += 1
+            if comp.char_cons and self.one_stage_mode:
+                char_con = comp.char_cons[char]
+                app_char.cons_freq[char_con].app_flat += 1
+                app_char.cons_freq[char_con].round_list[chamber.stage].append(
+                    user_round,
                 )
-                avg_round = []
-                for room_num in range(1, 8):
-                    if cons_freq.round_list[room_num]:
-                        if cons_freq.app_flat > SKEW_APP_LIMIT:
-                            skewness = skew(
-                                cons_freq.round_list[room_num],
-                                axis=0,
-                                bias=True,
-                            )
-                            if abs(skewness) > SKEW_LIMIT:
-                                avg_round.append(
-                                    trim_mean(cons_freq.round_list[room_num], 0.25),
-                                )
-                            else:
-                                avg_round.append(mean(cons_freq.round_list[room_num]))
-                        else:
-                            avg_round.append(mean(cons_freq.round_list[room_num]))
-                if avg_round:
-                    cons_freq.round = round(mean(avg_round))
-                else:
-                    cons_freq.round = DEFAULT_ROUND
-            else:
-                cons_freq.app = 0.00
-                cons_freq.round = DEFAULT_ROUND
+                app_char.cons_avg += char_con
 
-        app_flat = char_item.owned / 100.0
-        # Calculate weapons
-        sorted_weapons = sorted(
-            char_item.weap_freq.items(),
-            key=lambda t: t[1].app_flat,
-            reverse=True,
-        )
-        char_item.weap_freq = dict(sorted_weapons)
-        for weap_freq in char_item.weap_freq.values():
-            # If a gear appears >15 times, include it
-            # Because there might be 1* gears
-            # If it's for character infographic, include all gears
-            if (
-                weap_freq.app_flat > gear_app_threshold
-                or info_char
-                or (weap_freq.app_flat / app_flat) > 20
-            ):
-                weap_freq.app = round(weap_freq.app_flat / app_flat, 2)
-                avg_round = []
-                for room_num in range(1, 8):
-                    if weap_freq.round_list[room_num]:
-                        if weap_freq.app_flat > SKEW_APP_LIMIT:
-                            skewness = skew(
-                                weap_freq.round_list[room_num],
-                                axis=0,
-                                bias=True,
-                            )
-                            if abs(skewness) > SKEW_LIMIT:
-                                avg_round.append(
-                                    trim_mean(weap_freq.round_list[room_num], 0.25),
-                                )
-                            else:
-                                avg_round.append(mean(weap_freq.round_list[room_num]))
-                        else:
-                            avg_round.append(mean(weap_freq.round_list[room_num]))
-                if avg_round:
-                    weap_freq.round = round(mean(avg_round))
-                else:
-                    weap_freq.round = DEFAULT_ROUND
-            else:
-                weap_freq.app = 0
-                weap_freq.round = DEFAULT_ROUND
+            if giga_whale:
+                continue
 
-        # Remove flex artifacts
-        if "Flex" in char_item.arti_freq:
-            del char_item.arti_freq["Flex"]
-        # Calculate artifacts
-        sorted_arti = sorted(
-            char_item.arti_freq.items(),
-            key=lambda t: t[1].app_flat,
-            reverse=True,
-        )
-        char_item.arti_freq = dict(sorted_arti)
-        for arti, arti_freq in char_item.arti_freq.items():
-            # If a gear appears >15 times, include it
-            # Because there might be 1* gears
-            # If it's for character infographic, include all gears
-            if (
-                arti_freq.app_flat > gear_app_threshold or info_char
-            ) and arti != "Flex":
-                arti_freq.app = round(arti_freq.app_flat / app_flat, 2)
-                avg_round = []
-                for room_num in range(1, 8):
-                    if arti_freq.round_list[room_num]:
-                        if arti_freq.app_flat > SKEW_APP_LIMIT:
-                            skewness = skew(
-                                arti_freq.round_list[room_num],
-                                axis=0,
-                                bias=True,
-                            )
-                            if abs(skewness) > SKEW_LIMIT:
-                                avg_round.append(
-                                    trim_mean(arti_freq.round_list[room_num], 0.25),
-                                )
-                            else:
-                                avg_round.append(mean(arti_freq.round_list[room_num]))
-                        else:
-                            avg_round.append(mean(arti_freq.round_list[room_num]))
-                if avg_round:
-                    arti_freq.round = round(mean(avg_round))
-                else:
-                    arti_freq.round = DEFAULT_ROUND
+            if self.one_stage_mode:
+                self.user_chars[char].add(user.player)
+            app_char.app_flat += 1
+
+            if track_rounds:
+                app_char.app_flat_exclude += 1
+                if CHARS_INFO[char].availability == "Limited S":
+                    app_char.cons_freq[0].round_list[chamber.stage].append(user_round)
+                app_char.round_list[chamber.stage].append(user_round)
+
+            if not self.one_stage_mode or char not in user.owned:
+                continue
+
+            app_char.owned += 1
+            _record_gear(
+                app_char,
+                user.owned[char],
+                chamber.stage,
+                user_round,
+                whale_comp,
+            )
+
+        boo = comp.bangboo
+        if not boo:
+            return
+        if self.one_stage_mode:
+            self.user_boos[boo].add(user.player)
+        self.app_boos[boo].app_flat += 1
+        if track_rounds:
+            self.app_boos[boo].round_list[chamber.stage].append(comp.round_num)
+
+    def finalize(self) -> None:
+        """Derive appearance rates and average rounds for every entity."""
+        total = len(self.uids) / 100.0
+        sample_stage = int(one_stage[0].split("-")[0]) if self.one_stage_mode else 0
+        for char, char_item in chain(self.app.items(), self.app_boos.items()):
+            sample = len(
+                self.user_chars[char]
+                if char in self.user_chars
+                else self.user_boos[char],
+            )
+            char_item.sample = sample
+
+            if total > 0:
+                char_item.app = round(char_item.app_flat / total, 2)
+                char_item.app_exclude = round(char_item.app_flat_exclude / total, 2)
+
+            char_item.round = DEFAULT_ROUND
+            if char_item.app_flat >= 20:
+                avg_round, std_dev, uses_room = _round_stats(char_item.round_list)
+                if uses_room:
+                    if self.one_stage_mode:
+                        char_item.sample_app_flat = uses_room[sample_stage]
+                    if all(uses >= 10 for uses in uses_room.values()):
+                        char_item.round = round(mean(avg_round))
+                        char_item.std_dev_round = round(mean(std_dev))
+
+            if not self.one_stage_mode:
+                continue
+            _finalize_cons(char_item)
+            _finalize_weapon_freq(char_item, self.info_char)
+            _finalize_artifact_freq(char_item, self.info_char)
+
+
+def _record_gear(
+    app_char: CharApp,
+    owned: OwnedChars,
+    chamber: int,
+    user_round: int,
+    whale_comp: bool,
+) -> None:
+    """Record a character's weapon and artifact usage."""
+    weapon = owned.weapon
+    if weapon != "":
+        if weapon not in app_char.weap_freq:
+            app_char.weap_freq[weapon] = RoundApp()
+        app_char.weap_freq[weapon].app_flat += 1
+        if not whale_comp:
+            app_char.weap_freq[weapon].round_list[chamber].append(user_round)
+
+    artifact = owned.artifacts
+    if artifact != "":
+        if artifact not in app_char.arti_freq:
+            app_char.arti_freq[artifact] = RoundApp()
+        app_char.arti_freq[artifact].app_flat += 1
+        if not whale_comp:
+            app_char.arti_freq[artifact].round_list[chamber].append(user_round)
+
+
+def skew_mean(values: list[int]) -> float:
+    """Return the mean of a sample, trimming outliers when it is skewed."""
+    skewness = skew(values, axis=0, bias=True)
+    if abs(skewness) > SKEW_LIMIT:
+        return trim_mean(values, 0.25)
+    return mean(values)
+
+
+def _freq_round(freq: RoundApp) -> float:
+    """Return the average round of a weapon, artifact, or cons frequency."""
+    avg_round: list[float] = []
+    for room_num in range(1, 8):
+        round_list = freq.round_list[room_num]
+        if round_list:
+            if freq.app_flat > SKEW_APP_LIMIT:
+                avg_round.append(skew_mean(round_list))
             else:
-                arti_freq.app = 0
-                arti_freq.round = DEFAULT_ROUND
-    return (app, app_boos)
+                avg_round.append(mean(round_list))
+    return round(mean(avg_round)) if avg_round else DEFAULT_ROUND
+
+
+def _round_stats(
+    round_lists: dict[int, list[int]],
+) -> tuple[list[float], list[float], dict[int, int]]:
+    """Return the per-room averages, standard deviations, and room usage counts."""
+    avg_round: list[float] = []
+    std_dev_round: list[float] = []
+    uses_room: dict[int, int] = {}
+    for room_num in range(1, 8):
+        round_list = round_lists[room_num]
+        if round_list:
+            uses_room[room_num] = len(round_list)
+            if len(round_list) > 1:
+                std_dev_round.append(stdev(round_list))
+                avg_round.append(skew_mean(round_list))
+            else:
+                std_dev_round.append(0)
+                avg_round.append(mean(round_list))
+    return avg_round, std_dev_round, uses_room
+
+
+def _finalize_cons(char_item: CharApp) -> None:
+    """Calculate constellation appearance rates and average rounds."""
+    if char_item.app_flat_all > 0:
+        char_item.cons_avg = round(char_item.cons_avg / char_item.app_flat_all, 2)
+    for cons_freq in char_item.cons_freq.values():
+        if cons_freq.app_flat > 0:
+            cons_freq.app = round(
+                cons_freq.app_flat / char_item.app_flat_all * 100,
+                2,
+            )
+            cons_freq.round = _freq_round(cons_freq)
+        else:
+            cons_freq.app = 0.00
+            cons_freq.round = DEFAULT_ROUND
+
+
+def _finalize_weapon_freq(char_item: CharApp, info_char: bool) -> None:
+    """Calculate weapon appearance rates and average rounds."""
+    owned = char_item.owned / 100.0
+    sorted_weapons = sorted(
+        char_item.weap_freq.items(),
+        key=lambda t: t[1].app_flat,
+        reverse=True,
+    )
+    char_item.weap_freq = dict(sorted_weapons)
+    for weap_freq in char_item.weap_freq.values():
+        # If a gear appears >15 times, include it
+        # Because there might be 1* gears
+        # If it's for character infographic, include all gears
+        if (
+            weap_freq.app_flat > gear_app_threshold
+            or info_char
+            or (weap_freq.app_flat / owned) > 20
+        ):
+            weap_freq.app = round(weap_freq.app_flat / owned, 2)
+            weap_freq.round = _freq_round(weap_freq)
+        else:
+            weap_freq.app = 0
+            weap_freq.round = DEFAULT_ROUND
+
+
+def _finalize_artifact_freq(char_item: CharApp, info_char: bool) -> None:
+    """Calculate artifact appearance rates and average rounds."""
+    owned = char_item.owned / 100.0
+    # Remove flex artifacts
+    if "Flex" in char_item.arti_freq:
+        del char_item.arti_freq["Flex"]
+    sorted_arti = sorted(
+        char_item.arti_freq.items(),
+        key=lambda t: t[1].app_flat,
+        reverse=True,
+    )
+    char_item.arti_freq = dict(sorted_arti)
+    for arti_freq in char_item.arti_freq.values():
+        # If a gear appears >15 times, include it
+        # Because there might be 1* gears
+        # If it's for character infographic, include all gears
+        if arti_freq.app_flat > gear_app_threshold or info_char:
+            arti_freq.app = round(arti_freq.app_flat / owned, 2)
+            arti_freq.round = _freq_round(arti_freq)
+        else:
+            arti_freq.app = 0
+            arti_freq.round = DEFAULT_ROUND
 
 
 class CharUsageData(CharApp):
@@ -383,65 +380,34 @@ def usages(
     """Calculate usage data for each character."""
     uses: dict[str, CharUsageData] = {}
     uses_boos: dict[str, CharUsageData] = {}
-    past_usage: dict[str, dict[str, dict[str, float]]] = {}
-    past_rounds: dict[str, dict[str, dict[str, float]]] = {}
-    past_usage_boos: dict[str, dict[str, dict[str, float]]] = {}
-    past_rounds_boos: dict[str, dict[str, dict[str, float]]] = {}
     rates: list[float] = []
     rates_boos: list[float] = []
-
-    stage = "all" if chambers == one_stage else chambers[0]
 
     app_chars, app_boos = app
 
     for boo, app_boo in app_boos.items():
         uses_boos[boo] = CharUsageData(app_boo, boo)
         rates_boos.append(uses_boos[boo].app)
-        if stage not in past_usage_boos:
-            continue
-        if boo in past_usage_boos[stage]:
-            uses_boos[boo].diff = str(
-                round(app_boo.app - past_usage_boos[stage][boo]["app"], 2),
-            )
-        if boo in past_rounds_boos[stage]:
-            uses_boos[boo].diff_rounds = str(
-                round(app_boo.round - past_rounds_boos[stage][boo]["round"], 2),
-            )
+
     rates_boos.sort(reverse=True)
     for uses_boo in uses_boos.values():
-        # if owns[boo.app_flat > 0:
         uses_boo.rank = rates_boos.index(uses_boo.app) + 1
 
     for char, app_char in app_chars.items():
-        uses[char] = CharUsageData(app_char, char)
-        rates.append(uses[char].app)
-
-        if stage in past_usage and char in past_usage[stage]:
-            uses[char].diff = str(
-                round(app_char.app - past_usage[stage][char]["app"], 2),
-            )
-        if stage in past_rounds and char in past_rounds[stage]:
-            uses[char].diff_rounds = str(
-                round(app_char.round - past_rounds[stage][char]["round"], 2),
-            )
+        char_use = CharUsageData(app_char, char)
+        uses[char] = char_use
+        rates.append(char_use.app)
 
         for i in range(7):
-            uses[char].cons_usage[i] = {"app": "-", "own": "-", "usage": "-"}
+            char_use.cons_usage[i] = {"app": "-", "own": "-", "usage": "-"}
 
-        if chambers != one_stage:
-            continue
+        if chambers == one_stage:
+            char_use.weapons = dict(app_char.weap_freq)
+            char_use.artifacts = dict(app_char.arti_freq)
+            for i in range(7):
+                char_use.cons_usage[i]["app"] = str(app_char.cons_freq[i].app)
+                char_use.cons_usage[i]["round"] = str(app_char.cons_freq[i].round)
 
-        weapons = list(app_char.weap_freq)
-        for i in range(len(weapons)):
-            uses[char].weapons[weapons[i]] = app_char.weap_freq[weapons[i]]
-
-        artifacts = list(app_char.arti_freq)
-        for i in range(len(artifacts)):
-            uses[char].artifacts[artifacts[i]] = app_char.arti_freq[artifacts[i]]
-
-        for i in range(7):
-            uses[char].cons_usage[i]["app"] = str(app_char.cons_freq[i].app)
-            uses[char].cons_usage[i]["round"] = str(app_char.cons_freq[i].round)
     rates.sort(reverse=True)
     for char, char_use in uses.items():
         uses[char].rank = rates.index(char_use.app) + 1

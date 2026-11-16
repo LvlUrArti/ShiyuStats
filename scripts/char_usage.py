@@ -79,7 +79,9 @@ def classify_comp(
             whale_comp = True
             if char_cons[char] > CONS_LIMIT:
                 giga_whale = True
-        if f2p_comp and char in owned and owned[char].weapon in sig_weaps:
+        if (
+            f2p_comp and char in owned and owned[char].weapon in sig_weaps
+        ) or whale_comp:
             f2p_comp = False
     return whale_comp, giga_whale, f2p_comp
 

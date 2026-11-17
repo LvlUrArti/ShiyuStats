@@ -299,10 +299,6 @@ def _comp_round(cur_comp: CompUsage) -> tuple[float, dict[int, int]]:
                 avg_round.append(mean(cur_round))
 
     rounded_avg_round: float = round(mean(avg_round)) if avg_round else DEFAULT_ROUND
-    if rounded_avg_round >= (40000 if WHALE_ONLY else 35000) and cur_comp.uses <= (
-        3 if WHALE_ONLY else 10
-    ):
-        rounded_avg_round = DEFAULT_ROUND
     return rounded_avg_round, uses_room
 
 

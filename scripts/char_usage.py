@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 SKEW_LIMIT = 0.8
 SKEW_APP_LIMIT = 10
-gear_app_threshold = 0
+gear_app_threshold = 10
 
 
 class RoundApp:
@@ -216,8 +216,16 @@ class AppearanceTally:
             if not self.one_stage_mode:
                 continue
             _finalize_cons(char_item)
-            _finalize_weapon_freq(char_item, self.info_char)
-            _finalize_artifact_freq(char_item, self.info_char)
+            char_item.weap_freq = calc_gear_rates(
+                char_item.weap_freq,
+                char_item.owned,
+                self.info_char,
+            )
+            char_item.arti_freq = calc_gear_rates(
+                char_item.arti_freq,
+                char_item.owned,
+                self.info_char,
+            )
 
 
 def _record_gear(
@@ -259,7 +267,7 @@ def _freq_round(freq: RoundApp) -> float:
     for room_num in range(1, 8):
         round_list = freq.round_list[room_num]
         if round_list:
-            if freq.app_flat > SKEW_APP_LIMIT:
+            if freq.app_flat >= SKEW_APP_LIMIT:
                 avg_round.append(skew_mean(round_list))
             else:
                 avg_round.append(mean(round_list))
@@ -291,64 +299,37 @@ def _finalize_cons(char_item: CharApp) -> None:
     if char_item.app_flat_all > 0:
         char_item.cons_avg = round(char_item.cons_avg / char_item.app_flat_all, 2)
     for cons_freq in char_item.cons_freq.values():
-        if cons_freq.app_flat > 0:
-            cons_freq.app = round(
+        cons_freq.app = (
+            round(
                 cons_freq.app_flat / char_item.app_flat_all * 100,
                 2,
             )
+            if char_item.app_flat_all > 0
+            else 0
+        )
+        if cons_freq.app_flat >= gear_app_threshold:
             cons_freq.round = _freq_round(cons_freq)
         else:
-            cons_freq.app = 0.00
             cons_freq.round = DEFAULT_ROUND
 
 
-def _finalize_weapon_freq(char_item: CharApp, info_char: bool) -> None:
-    """Calculate weapon appearance rates and average rounds."""
-    owned = char_item.owned / 100.0
-    sorted_weapons = sorted(
-        char_item.weap_freq.items(),
-        key=lambda t: t[1].app_flat,
-        reverse=True,
-    )
-    char_item.weap_freq = dict(sorted_weapons)
-    for weap_freq in char_item.weap_freq.values():
-        # If a gear appears >15 times, include it
-        # Because there might be 1* gears
-        # If it's for character infographic, include all gears
-        if (
-            weap_freq.app_flat > gear_app_threshold
-            or info_char
-            or (weap_freq.app_flat / owned) > 20
-        ):
-            weap_freq.app = round(weap_freq.app_flat / owned, 2)
-            weap_freq.round = _freq_round(weap_freq)
+def calc_gear_rates(
+    freq: dict[str, RoundApp],
+    owned_count: int,
+    info_char: bool,
+) -> dict[str, RoundApp]:
+    """Calculate gear (weapon/artifact) appearance rates and average rounds."""
+    owned = owned_count / 100.0
+    # "Flex" only occurs among artifacts, so this is a no-op for weapons.
+    freq.pop("Flex", None)
+    freq = dict(sorted(freq.items(), key=lambda t: t[1].app_flat, reverse=True))
+    for gear_freq in freq.values():
+        gear_freq.app = round(gear_freq.app_flat / owned, 2) if owned > 0 else 0
+        if gear_freq.app_flat >= gear_app_threshold or info_char:
+            gear_freq.round = _freq_round(gear_freq)
         else:
-            weap_freq.app = 0
-            weap_freq.round = DEFAULT_ROUND
-
-
-def _finalize_artifact_freq(char_item: CharApp, info_char: bool) -> None:
-    """Calculate artifact appearance rates and average rounds."""
-    owned = char_item.owned / 100.0
-    # Remove flex artifacts
-    if "Flex" in char_item.arti_freq:
-        del char_item.arti_freq["Flex"]
-    sorted_arti = sorted(
-        char_item.arti_freq.items(),
-        key=lambda t: t[1].app_flat,
-        reverse=True,
-    )
-    char_item.arti_freq = dict(sorted_arti)
-    for arti_freq in char_item.arti_freq.values():
-        # If a gear appears >15 times, include it
-        # Because there might be 1* gears
-        # If it's for character infographic, include all gears
-        if arti_freq.app_flat > gear_app_threshold or info_char:
-            arti_freq.app = round(arti_freq.app_flat / owned, 2)
-            arti_freq.round = _freq_round(arti_freq)
-        else:
-            arti_freq.app = 0
-            arti_freq.round = DEFAULT_ROUND
+            gear_freq.round = DEFAULT_ROUND
+    return freq
 
 
 class CharUsageData(CharApp):

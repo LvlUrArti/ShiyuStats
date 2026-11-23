@@ -198,13 +198,13 @@ class CompTally:
         if str(comp.room) not in self.rooms or not comp.valid_clear:
             return
 
+        if len(comp_tuple) < 3:
+            return
+
         self.uids.add(comp.player)
         for name, source_uids in UID_SOURCES.items():
             if comp.player in source_uids:
                 self.tracked[name].add(comp.player)
-
-        if len(comp_tuple) < 3:
-            return
 
         whale_comp, giga_whale, f2p_comp = cu.classify_comp(
             list(comp_tuple[:3]),
@@ -293,7 +293,7 @@ def _comp_round(cur_comp: CompUsage) -> tuple[float, dict[int, int]]:
         cur_round = cur_comp.round_num_dict[room_num]
         if cur_round:
             uses_room[room_num] = len(cur_round)
-            if cur_comp.uses > 10:
+            if cur_comp.uses >= 10:
                 avg_round.append(cu.skew_mean(cur_round))
             else:
                 avg_round.append(mean(cur_round))
@@ -359,12 +359,15 @@ def _finalize_duo_rates(
     """Calculate each duo's appearance rate and average round."""
     return_duos: dict[str, dict[str, cu.RoundApp]] = {}
     for duo, cur_duo in duos_dict.items():
-        if usage[duo[0]].app_flat_exclude <= 0:
+        first_char_app = usage[duo[0]].app_flat_exclude
+        if first_char_app <= 0:
             continue
 
-        # Calculate the appearance rate of the duo by dividing the appearance count
-        # of the duo with the appearance count of the first character
-        cur_duo.app = round(cur_duo.app_flat * 100 / usage[duo[0]].app_flat_exclude, 2)
+        if first_char_app >= 10:
+            # Calculate the appearance rate of the duo by dividing the appearance count
+            # of the duo with the appearance count of the first character
+            cur_duo.app = round(cur_duo.app_flat * 100 / first_char_app, 2)
+
         cur_duo.app_flat = 0
         avg_round: list[float] = []
         for room_num in range(1, 8):
@@ -375,7 +378,11 @@ def _finalize_duo_rates(
                     avg_round.append(cu.skew_mean(duo_round))
                 else:
                     avg_round.append(mean(duo_round))
-        cur_duo.round = round(mean(avg_round)) if avg_round else DEFAULT_ROUND
+        cur_duo.round = (
+            round(mean(avg_round))
+            if (avg_round and cur_duo.app_flat >= 10)
+            else DEFAULT_ROUND
+        )
         if duo[0] not in return_duos:
             return_duos[duo[0]] = {}
         return_duos[duo[0]][duo[1]] = cur_duo

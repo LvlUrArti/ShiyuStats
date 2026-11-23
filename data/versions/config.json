@@ -941,5 +941,26 @@
       "boss_3": "Autonomous Assault Unit - Typhon Destroyer",
       "boss_4": "Rewritten - Sanguine Sweeper"
     }
+  },
+  "3.3.3": {
+    "collect_date": "22/11/2026",
+    "sd": {
+      "ver": "3.3.2",
+      "start": "13/11/2026",
+      "end": "27/11/2026",
+      "boss_1": "Airspace Sentinel",
+      "boss_2": "Miasmic - Doppelganger - The Defector",
+      "boss_3": "Haytor",
+      "boss_4": null
+    },
+    "da": {
+      "ver": "3.3.3",
+      "start": "20/11/2026",
+      "end": "02/12/2026",
+      "boss_1": "Infernal Revenant",
+      "boss_2": "Kusarikku",
+      "boss_3": "Phaethon of the Scorched Horizon",
+      "boss_4": "Integrated - Girtablullu"
+    }
   }
 }

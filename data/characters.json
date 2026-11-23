@@ -791,5 +791,18 @@
         "faction": "Krampus Compliance Authority",
         "release_date": 1792540800,
         "role": "dps"
+    },
+    "Severian": {
+        "id": "1631",
+        "name": "Severian",
+        "full_name": "Severian Lowell",
+        "slug": "severian",
+        "element": "Wind",
+        "availability": "Limited S",
+        "specialty": "Attack",
+        "attack_type": "",
+        "faction": "Metropolitan Order Division",
+        "release_date": 1794355200,
+        "role": "dps"
     }
 }

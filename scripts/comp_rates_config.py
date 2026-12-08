@@ -33,7 +33,7 @@ args = parser.parse_args()
 if sum((args.whale, args.giga_whale, args.f2p)) > 1:
     parser.error("-w/--whale, -gw/--giga-whale, and -f/--f2p are mutually exclusive")
 
-RECENT_PHASE: str = args.version or "3.3.3"
+RECENT_PHASE: str = args.version or "3.4.1"
 
 
 def relative_path(relative_path: str) -> str:

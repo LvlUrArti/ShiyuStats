@@ -1021,5 +1021,20 @@
         "id": "14164",
         "name": "Plume of Rebirth",
         "availability": "Limited S"
+    },
+    "Dragonfire Mirage": {
+        "id": "14160",
+        "name": "Dragonfire Mirage",
+        "availability": "Limited S"
+    },
+    "Requiem Araneae": {
+        "id": "14165",
+        "name": "Requiem Araneae",
+        "availability": "Limited S"
+    },
+    "Iridescent Starsong": {
+        "id": "14166",
+        "name": "Iridescent Starsong",
+        "availability": "Limited S"
     }
 }

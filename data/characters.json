@@ -804,5 +804,31 @@
         "faction": "Metropolitan Order Division",
         "release_date": 1794355200,
         "role": "dps"
+    },
+    "Sunbringer": {
+        "id": "1601",
+        "name": "Sunbringer",
+        "full_name": "Sunbringer",
+        "slug": "sunbringer",
+        "element": "Fire",
+        "availability": "Limited S",
+        "specialty": "Armorer",
+        "attack_type": "Slash",
+        "faction": "Roscaelifer",
+        "release_date": 1796169600,
+        "role": "dps"
+    },
+    "Robin": {
+        "id": "1661",
+        "name": "Robin",
+        "full_name": "Robin",
+        "slug": "robin",
+        "element": "Ether",
+        "availability": "Limited S",
+        "specialty": "Defense",
+        "attack_type": "Strike, Pierce",
+        "faction": "Unknown Realm",
+        "release_date": 1796169600,
+        "role": "support"
     }
 }

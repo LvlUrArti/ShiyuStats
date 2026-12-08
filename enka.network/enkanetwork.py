@@ -144,7 +144,7 @@ async def main() -> None:
                                 dmg_bonus = AgentStatType.WIND_DMG_BONUS
                             case Element.PHYSICAL:
                                 dmg_bonus = AgentStatType.PHYSICAL_DMG_BONUS
-                            case Element.FIRE:
+                            case Element.FIRE | Element.GENESIS_FLARE:
                                 dmg_bonus = AgentStatType.FIRE_DMG_BONUS
                             case Element.ICE | Element.FIRE_FROST:
                                 dmg_bonus = AgentStatType.ICE_DMG_BONUS

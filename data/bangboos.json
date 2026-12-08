@@ -244,5 +244,17 @@
         "name": "Ariel",
         "slug": "ariel",
         "availability": "S"
+    },
+    "Sleepwalkerboo": {
+        "id": "54024",
+        "name": "Sleepwalkerboo",
+        "slug": "sleepwalkerboo",
+        "availability": "S"
+    },
+    "Pom-Pom": {
+        "id": "54025",
+        "name": "Pom-Pom",
+        "slug": "pom-pom",
+        "availability": "A"
     }
 }

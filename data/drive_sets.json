@@ -268,5 +268,23 @@
             "DEF +16%",
             "The equipper's DMG increases by 15%. When the equipper's initial DEF is at least 1,000/1,800, CRIT Rate increases by 8/16%."
         ]
+    },
+    "34300": {
+        "icon": "UI/Sprite/A1DynamicLoad/IconSuit/UnPacker/SuitMonumentoftheStar.png",
+        "id": "34300",
+        "name": "Monument of the Star",
+        "desc": [
+            "DEF +16%",
+            "The equipper's CRIT Rate increases by 12%. When the equipper deals Fire Sharp DMG, they ignore 20% of the enemy's DEF."
+        ]
+    },
+    "34400": {
+        "icon": "UI/Sprite/A1DynamicLoad/IconSuit/UnPacker/SuitBloodwingNocturne.png",
+        "id": "34400",
+        "name": "Bloodwing Nocturne",
+        "desc": [
+            "Energy Regen +20%",
+            "The equipper's CRIT DMG increases by 30%, and Daze dealt by attacks increases by 5%. If the equipper is a Stun character, using an EX Special Attack or Chain Attack while their CRIT Rate is greater than or equal to 50% increases all squad members' Sharp DMG dealt by 8% for 25s. Repeated triggers reset the duration. Only one instance of this effect can exist in the same squad."
+        ]
     }
 }

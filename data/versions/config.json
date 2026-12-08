@@ -962,5 +962,26 @@
       "boss_3": "Phaethon of the Scorched Horizon",
       "boss_4": "Integrated - Girtablullu"
     }
+  },
+  "3.4.1": {
+    "collect_date": "07/12/2026",
+    "sd": {
+      "ver": "3.3.3",
+      "start": "27/11/2026",
+      "end": "11/12/2026",
+      "boss_1": "Conqueror",
+      "boss_2": "Miasmic - Terror Raptor",
+      "boss_3": "Miasmic - Thracian",
+      "boss_4": null
+    },
+    "da": {
+      "ver": "3.4.1",
+      "start": "02/12/2026",
+      "end": "18/12/2026",
+      "boss_1": "Newborn Chain",
+      "boss_2": "Phaethon of the Scorched Horizon",
+      "boss_3": "Etheric Other - Truvia",
+      "boss_4": "Integrated - Kusarikku"
+    }
   }
 }

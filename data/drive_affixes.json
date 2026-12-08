@@ -10,7 +10,8 @@
     ],
     "Energy Regen +20%": [
         "Swing Jazz",
-        "Moonlight Lullaby"
+        "Moonlight Lullaby",
+        "Bloodwing Nocturne"
     ],
     "Ether +10%": [
         "Chaotic Metal",
@@ -31,6 +32,7 @@
     ],
     "DEF +16%": [
         "Soul Rock",
-        "Thorned Rose"
+        "Thorned Rose",
+        "Monument of the Star"
     ]
 }

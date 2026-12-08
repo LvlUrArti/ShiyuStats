@@ -394,8 +394,29 @@
       "time_start": "27/11/2026",
       "time_end": "11/12/2026",
       "boss_1": "Conqueror",
-      "boss_2": "Doppelganger - Starlight - Billy",
+      "boss_2": "Miasmic - Terror Raptor",
       "boss_3": "Miasmic - Thracian"
+    },
+    "3.4.1": {
+      "time_start": "11/12/2026",
+      "time_end": "25/12/2026",
+      "boss_1": "Metamorphosed - Tepes",
+      "boss_2": "Miasma Ravager - Avarus",
+      "boss_3": "Airspace Sentinel"
+    },
+    "3.4.2": {
+      "time_start": "25/12/2026",
+      "time_end": "08/01/2027",
+      "boss_1": "Mirage Archer Unit",
+      "boss_2": "Metamorphosed - Tepes",
+      "boss_3": "Miasmic - Thracian"
+    },
+    "3.4.3": {
+      "time_start": "08/01/2027",
+      "time_end": "22/01/2027",
+      "boss_1": "Metamorphosed - Tepes",
+      "boss_2": "Conqueror",
+      "boss_3": "Metamorphosed - Scorpse"
     }
   },
   "Deadly Assault": {
@@ -757,6 +778,30 @@
       "boss_2": "Kusarikku",
       "boss_3": "Phaethon of the Scorched Horizon",
       "boss_4": "Integrated - Girtablullu"
+    },
+    "3.4.1": {
+      "time_start": "02/12/2026",
+      "time_end": "18/12/2026",
+      "boss_1": "Newborn Chain",
+      "boss_2": "Phaethon of the Scorched Horizon",
+      "boss_3": "Etheric Other - Truvia",
+      "boss_4": "Integrated - Kusarikku"
+    },
+    "3.4.2": {
+      "time_start": "18/12/2026",
+      "time_end": "01/01/2027",
+      "boss_1": "Newborn Chain",
+      "boss_2": "Ye Shiyuan the Thrall",
+      "boss_3": "Girtablullu",
+      "boss_4": "Integrated - Stagnant Aberrant"
+    },
+    "3.4.3": {
+      "time_start": "01/01/2027",
+      "time_end": "15/01/2027",
+      "boss_1": "Kusarikku",
+      "boss_2": "Autonomous Assault Unit - Typhon Destroyer",
+      "boss_3": "Etheric Other - Truvia",
+      "boss_4": "Integrated - Stagnant Aberrant"
     }
   }
 }

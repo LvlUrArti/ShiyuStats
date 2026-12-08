@@ -174,6 +174,7 @@ def main() -> None:
                         level=line["level"],
                         cons=line["cons"],
                         weapon=line["weapon"],
+                        refinement=line.get("refinement", ""),
                         element=line["element"],
                         artifacts=line["artifacts"],
                     ),

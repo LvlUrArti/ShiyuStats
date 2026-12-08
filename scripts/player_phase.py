@@ -94,11 +94,12 @@ ElemLit = Literal[
 class OwnedChars:
     """An object that stores information about owned characters."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         level: str,
         cons: str,
         weapon: str,
+        refinement: str,
         element: str,
         artifacts: str,
     ) -> None:
@@ -106,6 +107,7 @@ class OwnedChars:
         self.level: int = int(level)
         self.cons: int = int(cons)
         self.weapon: str = weapon
+        self.refinement: int = int(refinement) if refinement else 1
         self.element: ElemLit = cast("ElemLit", element)
         self.artifacts: str = artifacts
 

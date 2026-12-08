@@ -92,6 +92,7 @@ async def main() -> None:
             "level",
             "cons",
             "weapon",
+            "refinement",
             "element",
             "artifacts",
             "potential",
@@ -180,6 +181,7 @@ async def main() -> None:
                                 character.level,
                                 character.mindscape,
                                 w_engine.name if w_engine else "",
+                                w_engine.phase if w_engine else "",
                                 element_name,
                             ],
                         )

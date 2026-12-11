@@ -213,7 +213,7 @@ with open("../../data/bangboos.json", "w") as out_file:
 
 
 # Endgame versions update
-save_entries: dict[str, dict[str, dict[str, str]]] = update_endgame_versions(
+save_entries: dict[str, dict[str, dict[str, Any]]] = update_endgame_versions(
     live_version,
 )
 

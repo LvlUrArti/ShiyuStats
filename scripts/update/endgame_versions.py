@@ -7,12 +7,27 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import datetime
+from math import floor
 from typing import Any
 
 import requests
 
 ENDGAME_VERSIONS_PATH = "../../data/versions/endgame_versions.json"
 ENDGAME_VERSION_LABELS_PATH = "../../data/versions/endgame_version_labels.json"
+
+ELEMENT_NAMES = {
+    "Physical": "physical",
+    "Fire": "fire",
+    "Ice": "ice",
+    "Electric": "electric",
+    "Wind": "wind",
+    "Ether": "ether",
+}
+ELEMENT_ORDER = ("ice", "fire", "electric", "ether", "physical", "wind")
+
+DA_ADJUST_BASE = {1001: 1001, 1002: 1301}
+DA_ZONE_TYPE_KEYS = {1001: "1", 1002: "2"}
+MAX_ADJUST_LEVELS = 29
 
 
 @dataclass(frozen=True)
@@ -158,6 +173,75 @@ def collect_stage_monsters(stage: dict[str, Any]) -> list[dict[str, Any]]:
     return monsters
 
 
+def serialize_buffs(layer_buff: dict[str, Any]) -> list[dict[str, str]]:
+    """Convert a layer_buff mapping to an ordered title/description list."""
+    return [
+        {"title": buff.get("title") or "", "desc": buff.get("desc") or ""}
+        for buff in layer_buff.values()
+    ]
+
+
+def derive_room_element(
+    weakness: dict[str, Any],
+    resistance: dict[str, Any],
+) -> dict[str, int]:
+    """Build a room-level element map from weakness/resistance entries."""
+    element: dict[str, int] = dict.fromkeys(ELEMENT_ORDER, 0)
+    for names, value in ((weakness, 1), (resistance, -1)):
+        for name in names.values():
+            key = ELEMENT_NAMES.get(str(name))
+            if key is not None:
+                element[key] = value
+    return element
+
+
+def adjust_monster_stats(
+    stats: dict[str, Any],
+    hp_multiplier: float,
+    atk_multiplier: float,
+) -> dict[str, Any]:
+    """Apply cumulative HP and max-level ATK multipliers to monster stats."""
+    adjusted = dict(stats)
+    if hp_multiplier != 1.0:
+        adjusted["hp"] = floor(float(stats.get("hp") or 0) * hp_multiplier)
+    if atk_multiplier != 1.0:
+        adjusted["attack"] = floor(float(stats.get("attack") or 0) * atk_multiplier)
+    return adjusted
+
+
+def build_room(
+    room: dict[str, Any],
+    buffs: dict[str, Any],
+    hp_multiplier: float = 1.0,
+    atk_multiplier: float = 1.0,
+) -> dict[str, Any]:
+    """Serialize one room into the enemies schema."""
+    monsters = [
+        {
+            "id": monster.get("id"),
+            "name": monster.get("name") or "",
+            "image": monster.get("image") or "",
+            "element": monster.get("element") or {},
+            "stats": adjust_monster_stats(
+                monster.get("stats") or {},
+                hp_multiplier,
+                atk_multiplier,
+            ),
+        }
+        for monster in room.get("monster_list", {}).values()
+    ]
+    return {
+        "buff": serialize_buffs(buffs),
+        "monster_icon": room.get("monster_icon", ""),
+        "monster_list": monsters,
+        "element": derive_room_element(
+            room.get("monster_weakness", {}),
+            room.get("monster_resistance", {}),
+        ),
+        "waves_num": room.get("waves_num") or 0,
+    }
+
+
 def highest_hp_monster(
     monsters: list[dict[str, Any]],
 ) -> dict[str, Any] | None:
@@ -167,18 +251,25 @@ def highest_hp_monster(
     return max(monsters, key=lambda monster: monster.get("stats", {}).get("hp", 0))
 
 
-def get_last_zone_stages(zones: dict[str, Any]) -> list[dict[str, Any]]:
-    """Return the stages from the final Shiyu zone."""
+def get_last_zone(
+    zones: dict[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Return the final Shiyu node and its room stages."""
     parents = [zone for zone in zones.values() if zone.get("child")]
     if parents:
-        parent = max(parents, key=lambda zone: zone.get("stage_num", 0))
-        return [
-            zones[str(child)]
-            for child in parent.get("child", [])
-            if str(child) in zones
+        node = max(parents, key=lambda zone: zone.get("stage_num") or 0)
+        rooms = [
+            zones[str(child)] for child in node.get("child", []) if str(child) in zones
         ]
-    last_zone = max(zones.values(), key=lambda zone: zone.get("stage_num", 0))
-    return list(last_zone.get("layer_room", {}).values())
+        return node, rooms
+    node = max(zones.values(), key=lambda zone: zone.get("stage_num") or 0)
+    return node, list(node.get("layer_room", {}).values())
+
+
+def get_last_zone_stages(zones: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the stages from the final Shiyu zone."""
+    _, rooms = get_last_zone(zones)
+    return rooms
 
 
 def get_shiyu_boss_names(
@@ -212,7 +303,7 @@ def get_boss_names(
     for mode in modes:
         zones = sorted(
             mode.get("zone", {}).values(),
-            key=lambda zone: zone.get("stage_num", 0),
+            key=lambda zone: zone.get("stage_num") or 0,
         )
         for zone in zones:
             monster = first_monster(zone)
@@ -222,6 +313,116 @@ def get_boss_names(
                 continue
             names.append(monster_name(monster, context))
     return names
+
+
+def resolve_sd_room(
+    stage: dict[str, Any],
+    node_buffs: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Return the room data and buff source for a Shiyu stage."""
+    if "monster_list" in stage:
+        return stage, stage.get("layer_buff", node_buffs)
+    room = next(iter(stage.get("layer_room", {}).values()), dict[str, Any]())
+    return room, stage.get("layer_buff", node_buffs)
+
+
+def build_sd_enemies(detail: dict[str, Any]) -> dict[str, Any]:
+    """Build the Shiyu Defense enemies structure."""
+    zones = detail.get("zone", {})
+    if not zones:
+        return {}
+    node, stages = get_last_zone(zones)
+    key = str(node.get("stage_num") or len(zones))
+    node_buffs = node.get("layer_buff", {})
+    rooms: dict[str, Any] = {}
+    for index, stage in enumerate(stages, start=1):
+        room, buffs = resolve_sd_room(stage, node_buffs)
+        rooms[str(index)] = build_room(room, buffs)
+    return {key: {"rooms": rooms}}
+
+
+def iter_modes(detail: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return boss modes, handling details without a modes list."""
+    modes = detail.get("modes")
+    if isinstance(modes, list) and modes:
+        return [mode for mode in modes if isinstance(mode, dict)]
+    return [detail]
+
+
+def collect_adjusts(
+    boss_adjust: dict[str, Any],
+    zone_type: int,
+) -> list[dict[str, Any]]:
+    """Collect consecutive boss_adjust entries for a zone type."""
+    base = DA_ADJUST_BASE.get(zone_type, 1001)
+    adjusts: list[dict[str, Any]] = []
+    for offset in range(MAX_ADJUST_LEVELS):
+        entry = boss_adjust.get(str(base + offset))
+        if entry is None:
+            break
+        adjusts.append(entry)
+    return adjusts
+
+
+def build_da_multipliers(
+    boss_adjust: dict[str, Any],
+    zone_type: int,
+) -> tuple[float, float]:
+    """Return the cumulative HP multiplier and max-level ATK multiplier."""
+    adjusts = collect_adjusts(boss_adjust, zone_type)
+    if not adjusts:
+        return 1.0, 1.0
+    hp_total = sum(int(entry.get("hp") or 0) for entry in adjusts)
+    atk_rate = int(adjusts[-1].get("atk") or 0)
+    return hp_total / 10000, 1 + atk_rate / 10000
+
+
+def build_da_enemies(detail: dict[str, Any]) -> dict[str, Any]:
+    """Build the Deadly Assault enemies structure."""
+    boss_adjust = detail.get("boss_adjust", {})
+    default_zone_type = int(detail.get("zone_type") or 0)
+    modes = sorted(
+        iter_modes(detail),
+        key=lambda mode: int(mode.get("zone_type") or default_zone_type),
+        reverse=True,
+    )
+    enemies: dict[str, Any] = {}
+    for mode in modes:
+        zone_type = int(mode.get("zone_type") or default_zone_type)
+        key = DA_ZONE_TYPE_KEYS.get(zone_type, str(zone_type))
+        hp_multiplier, atk_multiplier = build_da_multipliers(
+            boss_adjust,
+            zone_type,
+        )
+        zones = sorted(
+            mode.get("zone", {}).values(),
+            key=lambda zone: zone.get("stage_num") or 0,
+        )
+        rooms: dict[str, Any] = {}
+        selectable: list[dict[str, str]] = []
+        for zone in zones:
+            buffs = zone.get("layer_buff", {})
+            if not selectable:
+                selectable = serialize_buffs(zone.get("selectable_buff", {}))
+            for room in zone.get("layer_room", {}).values():
+                rooms[str(len(rooms) + 1)] = build_room(
+                    room,
+                    buffs,
+                    hp_multiplier,
+                    atk_multiplier,
+                )
+        entry: dict[str, Any] = {"rooms": rooms}
+        if selectable:
+            entry["selectable_buff"] = selectable
+        enemies[key] = entry
+    return enemies
+
+
+def build_enemies(spec_name: str, detail: dict[str, Any]) -> dict[str, Any]:
+    """Build the enemies structure for the given endgame type."""
+    if spec_name == "Shiyu Defense":
+        return build_sd_enemies(detail)
+    return build_da_enemies(detail)
 
 
 def load_detail(
@@ -244,7 +445,7 @@ def build_entry(
     metadata: dict[str, Any],
     context: EndgameContext,
     spec: EndgameSpec,
-) -> dict[str, str] | None:
+) -> dict[str, Any] | None:
     """Build one version entry with times and optional bosses."""
     info = metadata[version_id]
     detail_kind = "boss" if spec.name == "Deadly Assault" else "shiyu"
@@ -259,7 +460,7 @@ def build_entry(
             return None
         time_start = format_date(detail["begin_time"])
         time_end = format_date(detail["end_time"])
-    entry = {"time_start": time_start, "time_end": time_end}
+    entry: dict[str, Any] = {"time_start": time_start, "time_end": time_end}
     if detail is None:
         detail = load_detail(context.base_url, version_id, kind=detail_kind)
     if detail is None:
@@ -272,6 +473,7 @@ def build_entry(
     )
     for index, name in enumerate(boss_names, start=1):
         entry[f"boss_{index}"] = name
+    entry["enemies"] = build_enemies(spec.name, detail)
     return entry
 
 
@@ -389,7 +591,9 @@ def prompt_for_labels(
         remaining = remaining[count:]
 
 
-def sort_entries(entries: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+def sort_entries(
+    entries: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
     """Sort entries by version label."""
     return {
         label: entries[label]
@@ -402,7 +606,7 @@ def sort_entries(entries: dict[str, dict[str, str]]) -> dict[str, dict[str, str]
 
 def warn_date_changes(
     existing: dict[str, Any],
-    new_entries: dict[str, dict[str, dict[str, str]]],
+    new_entries: dict[str, dict[str, dict[str, Any]]],
 ) -> None:
     """Print date changes compared with the previous output."""
     for kind, versions in new_entries.items():
@@ -418,12 +622,12 @@ def warn_date_changes(
                     print(f"{kind} {label} {key}: {old_value} -> {new_value}")
 
 
-def build_endgame(
+def build_endgame(  # noqa: C901
     spec: EndgameSpec,
     groups: dict[str, list[int]],
     metadata: dict[str, Any],
     context: EndgameContext,
-) -> dict[str, dict[str, str]]:
+) -> dict[str, dict[str, Any]]:
     """Build all entries for one endgame type."""
     version_labels = build_labels_from_groups(spec.name, groups, metadata)
     used_labels = set(version_labels.values())
@@ -470,7 +674,7 @@ def build_endgame(
             used_labels,
         )
 
-    entries: dict[str, dict[str, str]] = {}
+    entries: dict[str, dict[str, Any]] = {}
     for version_id, label in version_labels.items():
         entry = build_entry(version_id, metadata, context, spec)
         if entry is not None:
@@ -485,7 +689,9 @@ def build_endgame(
     return sort_entries(entries)
 
 
-def update_endgame_versions(live_version: str) -> dict[str, dict[str, dict[str, str]]]:
+def update_endgame_versions(
+    live_version: str,
+) -> dict[str, dict[str, dict[str, Any]]]:
     """Update endgame version data from nanoka."""
     base_url = f"https://static.nanoka.cc/zzz/{live_version}"
     context = EndgameContext(
@@ -494,7 +700,7 @@ def update_endgame_versions(live_version: str) -> dict[str, dict[str, dict[str, 
         existing=load_existing_versions(),
         labels=load_version_labels(),
     )
-    save_entries: dict[str, dict[str, dict[str, str]]] = {}
+    save_entries: dict[str, dict[str, dict[str, Any]]] = {}
     for spec in SPECS:
         groups = _load_from_url(f"{base_url}/{spec.version_path}")
         metadata = _load_from_url(f"{base_url}/{spec.metadata_path}")

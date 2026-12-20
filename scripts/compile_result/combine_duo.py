@@ -63,19 +63,10 @@ def combine_duo_files(
         seen: set[str] = set()
         # Sort by original index to preserve base order
         base_items = sorted(base_partners.items(), key=lambda x: x[1]["idx"])
+        # TODO: Revert this after website supports E6
         for name, _ in base_items:
             ordered_names.append(name)
             seen.add(name)
-        # Then add any partners from e1 that are not already seen
-        for name in e1_partners:
-            if name not in seen:
-                ordered_names.append(name)
-                seen.add(name)
-        # Then add any partners from e6 that are not already seen
-        for name in e6_partners:
-            if name not in seen:
-                ordered_names.append(name)
-                seen.add(name)
 
         if len(ordered_names) < 30:
             ordered_names.extend(["-"] * (30 - len(ordered_names)))

@@ -239,6 +239,7 @@ CHAR_RESULT_PATH = f"{BASE_RESULT_PATH}/chars"
 COMP_RESULT_PATH = f"{BASE_RESULT_PATH}/comps"
 BUILD_RESULT_PATH = f"{BASE_RESULT_PATH}/builds"
 DUOS_RESULT_PATH = f"{BASE_RESULT_PATH}/duos"
+ANALYSIS_RESULT_PATH = f"{BASE_RESULT_PATH}/analysis"
 
 char_infographics = {"Zhu Yuan", "Ben", "Nicole"}
 char_infographics = next(iter(char_infographics))

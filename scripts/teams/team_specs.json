@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Sunbringer M0W1 + Robin M0W0 + any",
+    "members": [
+      {"char": "Sunbringer", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 0}
+    ],
+    "third": "any"
+  },
+  {
+    "name": "Sunbringer M0W1 + Robin M0W1 + any",
+    "members": [
+      {"char": "Sunbringer", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 1}
+    ],
+    "third": "any"
+  },
+  {
+    "name": "Sunbringer M0W1 + Rina M1W1 + any",
+    "members": [
+      {"char": "Sunbringer", "m": 0, "w": 1},
+      {"char": "Rina", "m": [1, null], "w": 1}
+    ],
+    "third": "any"
+  },
+  {
+    "name": "Sunbringer M0W1 + Robin M0W0 + Roxy M0W1",
+    "members": [
+      {"char": "Sunbringer", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 0},
+      {"char": "Roxy", "m": 0, "w": 1}
+    ]
+  },
+  {
+    "name": "Sunbringer M0W1 + Robin M0W1 + Roxy M0W1",
+    "members": [
+      {"char": "Sunbringer", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 1},
+      {"char": "Roxy", "m": 0, "w": 1}
+    ]
+  },
+  {
+    "name": "Sunbringer M0W1 + Rina M1W1 + Roxy M0W1",
+    "members": [
+      {"char": "Sunbringer", "m": 0, "w": 1},
+      {"char": "Rina", "m": [1, null], "w": 1},
+      {"char": "Roxy", "m": 0, "w": 1}
+    ]
+  },
+  {
+    "name": "Claret M0W1 + Robin M0W0 + any",
+    "members": [
+      {"char": "Claret", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 0}
+    ],
+    "third": "any"
+  },
+  {
+    "name": "Claret M0W1 + Robin M0W1 + any",
+    "members": [
+      {"char": "Claret", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 1}
+    ],
+    "third": "any"
+  },
+  {
+    "name": "Claret M0W1 + Rina M1W1 + any",
+    "members": [
+      {"char": "Claret", "m": 0, "w": 1},
+      {"char": "Rina", "m": [1, null], "w": 1}
+    ],
+    "third": "any"
+  },
+  {
+    "name": "Claret M0W1 + Robin M0W0 + Roxy M0W1",
+    "members": [
+      {"char": "Claret", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 0},
+      {"char": "Roxy", "m": 0, "w": 1}
+    ]
+  },
+  {
+    "name": "Claret M0W1 + Robin M0W1 + Roxy M0W1",
+    "members": [
+      {"char": "Claret", "m": 0, "w": 1},
+      {"char": "Robin", "m": 0, "w": 1},
+      {"char": "Roxy", "m": 0, "w": 1}
+    ]
+  },
+  {
+    "name": "Claret M0W1 + Rina M1W1 + Roxy M0W1",
+    "members": [
+      {"char": "Claret", "m": 0, "w": 1},
+      {"char": "Rina", "m": [1, null], "w": 1},
+      {"char": "Roxy", "m": 0, "w": 1}
+    ]
+  }
+]

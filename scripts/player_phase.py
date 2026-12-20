@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Literal, cast
 
+from comp_rates_config import relative_path
+
 if TYPE_CHECKING:
     from composition import Composition, Stage
 
 # Set class constants in initialization
-with open("../data/drive_affixes.json") as relic_file:
+with open(relative_path("../data/drive_affixes.json")) as relic_file:
     articombinations = json.load(relic_file)
 
 # Affix groups in their JSON order, plus the set of all drives that belong to

@@ -9,6 +9,7 @@ from comp_rates_config import (
     CHARS_INFO,
     as_mode,
     da_mode,
+    el_mode,
     score_mode,
     star_num_threshold,
 )
@@ -65,10 +66,10 @@ class Composition:
         len_role = self._classify_chars(comp_chars)
         self._apply_promotions()
         self.characters = self.dps + self.subdps + self.stun + self.support
-        self.flag_cheat = self.detect_cheat(len_role)
+        self.flag_cheat = False if el_mode else self.detect_cheat(len_role)
         self.valid_clear = (
             True
-            if as_mode
+            if as_mode or el_mode
             else (
                 (self.star_num >= star_num_threshold)
                 or (da_mode and self.room.stage == 2 and self.star_num >= 1)

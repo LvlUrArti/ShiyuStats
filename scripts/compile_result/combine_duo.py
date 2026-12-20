@@ -8,6 +8,8 @@ from send2trash import send2trash
 sys_path.append("../")
 from comp_rates_config import DUOS_RESULT_PATH, as_mode
 
+DEFAULT_ROUND = 0
+
 
 def combine_duo_files(
     base_file: str,
@@ -77,19 +79,19 @@ def combine_duo_files(
             # Base metrics (may be missing if partner only in e1)
             base_metrics = base_partners.get(partner_name, {})
             app_rate = base_metrics.get("app_rate", "0.00%")
-            avg_round = base_metrics.get("avg_round", 99.99)
+            avg_round = base_metrics.get("avg_round", DEFAULT_ROUND)
             app_flat = base_metrics.get("app_flat", 0)
 
             # e1 metrics (may be missing)
             e1_metrics = e1_partners.get(partner_name, {})
             e1_app_rate = e1_metrics.get("app_rate", "0.00%")
-            e1_avg_round = e1_metrics.get("avg_round", 99.99)
+            e1_avg_round = e1_metrics.get("avg_round", DEFAULT_ROUND)
             e1_app_flat = e1_metrics.get("app_flat", 0)
 
             # e6 metrics (may be missing)
             e6_metrics = e6_partners.get(partner_name, {})
             e6_app_rate = e6_metrics.get("app_rate", "0.00%")
-            e6_avg_round = e6_metrics.get("avg_round", 99.99)
+            e6_avg_round = e6_metrics.get("avg_round", DEFAULT_ROUND)
             e6_app_flat = e6_metrics.get("app_flat", 0)
 
             new_obj[f"char_{i}"] = partner_name

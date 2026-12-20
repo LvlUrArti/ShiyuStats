@@ -326,7 +326,7 @@ raw: dict[str, dict[str, BaseCharacterStats]] = {}
 raw_full: dict[str, dict[str, FullCharacterStats]] = {}
 modes = ["sd", "da"]
 previous_phases: dict[str, str] = {
-    mode: get_previous_mode_phase(mode) for mode in [*modes, "as"]
+    mode: get_previous_mode_phase(mode) for mode in [*modes, "as", "el"]
 }
 char_release_dates: dict[str, date] = {
     info.slug: info.release_date.date() for info in CHARS_INFO.values()
@@ -371,6 +371,12 @@ raw_as_boss: dict[int, dict[str, BaseCharacterStats]] = {
     boss_num: load_base_stats(f"{as_folder}/{room}.json")
     for boss_num, room in BOSS_ROOMS.get("as", [])
 }
+
+el_folder = get_read_path(RECENT_PHASE, "el")
+raw_el = load_base_stats(f"{el_folder}/all.json")
+raw_el_e1 = load_base_stats(f"{el_folder}/all_C1.json")
+raw_el_e6 = load_base_stats(f"{el_folder}/all_C6.json")
+raw_el_s0 = load_base_stats(f"{el_folder}/all_E0S0.json")
 
 
 # ----------------------------------------------------------------------
@@ -685,6 +691,20 @@ def process_chars() -> None:
         out["sample_as"] = get_val(raw_as, "sample", char)
         out["sample_size_players_as"] = 0
         out["is_new_as"] = is_new_char(char, "as")
+
+        # ----- 2b. Enigma of the Labyrinth fields (no build integration) -----
+        out["app_rate_el_e0s1"] = get_val(raw_el, "app_rate_m0", char)
+        out["app_rate_el"] = get_val(raw_el, "app_rate", char)
+        out["avg_round_el"] = get_val(raw_el, "avg_round", char, 0)
+        out["app_rate_el_e1"] = get_val(raw_el_e1, "app_rate", char)
+        out["avg_round_el_e1"] = get_val(raw_el_e1, "avg_round", char, 0)
+        out["app_rate_el_e6"] = get_val(raw_el_e6, "app_rate", char)
+        out["avg_round_el_e6"] = get_val(raw_el_e6, "avg_round", char, 0)
+        out["app_rate_el_s0"] = get_val(raw_el_s0, "app_rate", char)
+        out["avg_round_el_s0"] = get_val(raw_el_s0, "avg_round", char, 0)
+        out["sample_el"] = get_val(raw_el, "sample", char)
+        out["sample_size_players_el"] = 0
+        out["is_new_el"] = is_new_char(char, "el")
 
         # ----- 3. Mindscape round data (0..6) for base modes -----
         round_modes = [

@@ -21,6 +21,7 @@ from comp_rates_config import (
     all_stages,
     as_mode,
     char_infographics,
+    el_mode,
     mode_sfx,
     one_stage,
     run_commands,
@@ -159,7 +160,12 @@ def comp_usages(
 ) -> None:
     """Compile composition usage and write both sorted outputs."""
     tally = tally_comps(rooms, sample_room)
-    rank_usages(tally.comps, rooms, tally.uids)
+    rank_usages(
+        tally.comps,
+        rooms,
+        tally.uids,
+        tally.rows if el_mode else None,
+    )
     comp_usages_write(tally.comps, filename, floor, info_char, True)
     comp_usages_write(tally.comps, filename, floor, info_char, False)
 
@@ -195,6 +201,8 @@ class CompTally:
         self.comps: dict[tuple[str, ...], CompUsage] = {}
         self.uids = set[str]()
         self.tracked = {name: set[str]() for name in UID_SOURCES}
+        self.rows = 0
+        self.source_rows = dict.fromkeys(UID_SOURCES, 0)
         self.whale_count = 0
 
     def record(self, comp: Composition) -> None:
@@ -207,9 +215,11 @@ class CompTally:
             return
 
         self.uids.add(comp.player)
+        self.rows += 1
         for name, source_uids in UID_SOURCES.items():
             if comp.player in source_uids:
                 self.tracked[name].add(comp.player)
+                self.source_rows[name] += 1
 
         whale_comp, giga_whale, f2p_comp = cu.classify_comp(
             list(comp_tuple[:3]),
@@ -263,14 +273,23 @@ class CompTally:
         """Store the demographic sample size for one stage."""
         stage_obj = Stage.from_string(room)
         stage = str(stage_obj.node) if as_mode else str(stage_obj.stage)
-        default_round = DEFAULT_ROUND if as_mode else 0
+        default_round = DEFAULT_ROUND if (as_mode or el_mode) else 0
+        if el_mode:
+            total = self.rows
+            source_counts = self.source_rows
+        else:
+            total = len(self.uids)
+            source_counts = {
+                name: len(source_uids)
+                for name, source_uids in self.tracked.items()
+            }
         sample_size[stage] = {
-            "total": len(self.uids),
-            "prydwen": len(self.tracked["prydwen"]),
-            "random": len(self.tracked["random"]),
-            "interknot": len(self.tracked["interknot"]),
-            "star_db": len(self.tracked["star_db"]),
-            "hoyobuddy": len(self.tracked["hoyobuddy"]),
+            "total": total,
+            "prydwen": source_counts["prydwen"],
+            "random": source_counts["random"],
+            "interknot": source_counts["interknot"],
+            "star_db": source_counts["star_db"],
+            "hoyobuddy": source_counts["hoyobuddy"],
             "avg_round": (
                 round(mean(avg_round_stage[stage] or [default_round]), 2)
                 if stage in avg_round_stage
@@ -316,9 +335,10 @@ def rank_usages(
     comps_dict: dict[tuple[str, ...], CompUsage],
     rooms: list[str],
     uids: set[str],
+    row_count: int | None = None,
 ) -> None:
     """Calculate each comp's usage rate, average round, and rank."""
-    total = len(uids) / 100.0
+    total = (row_count if row_count is not None else len(uids)) / 100.0
     rates: list[float] = []
     for cur_comp in comps_dict.values():
         if total == 0:
@@ -441,10 +461,20 @@ def char_usages(
     dict[str, cu.CharUsageData],
 ]:
     """Calculate character usage."""
-    app = cu.appearances(all_players, chambers=rooms, info_char=info_char)
+    app = cu.appearances(
+        all_players,
+        chambers=rooms,
+        info_char=info_char,
+        compositions=all_comps if el_mode else None,
+    )
     chars_dict, boos_dict = cu.usages(app, chambers=rooms)
     char_usages_write(chars_dict, filename)
-    if rooms == one_stage and not (WHALE_ONLY or F2P_ONLY) and not as_mode:
+    if (
+        rooms == one_stage
+        and not (WHALE_ONLY or F2P_ONLY)
+        and not as_mode
+        and not el_mode
+    ):
         boo_usages_write(boos_dict, "bangboo_" + filename)
     return (chars_dict, boos_dict)
 

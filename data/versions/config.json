@@ -1065,6 +1065,26 @@
       "boss_2": "Infernal Revenant",
       "boss_3": "Sacrifice - Heretic Jester",
       "boss_4": null
+    },
+    "el": {
+      "ver": "3.4.1",
+      "start": "02/12/2026",
+      "end": "12/01/2027",
+      "boss_1": null,
+      "boss_2": null,
+      "boss_3": null,
+      "boss_4": null,
+      "maps": {
+        "101": {
+          "name": "Suburbs Illusion"
+        },
+        "102": {
+          "name": "Janus Illusion"
+        },
+        "103": {
+          "name": "Darkwater Research Center"
+        }
+      }
     }
   }
 }

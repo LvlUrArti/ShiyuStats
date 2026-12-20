@@ -21,6 +21,7 @@ from comp_rates_config import (
     all_stages,
     as_mode,
     da_mode,
+    el_mode,
     mode_sfx,
     skip_random,
     skip_self,
@@ -85,6 +86,8 @@ def main() -> None:
         all_chambers = ["1", "2"] if "2-1" in all_stages else ["1"]
     elif as_mode:
         all_chambers = ["1", "2", "3"]
+    elif el_mode:
+        all_chambers = ["1"]
     else:
         all_chambers = ["1", "2", "3", "4", "5", "6", "7"]
 
@@ -100,7 +103,7 @@ def main() -> None:
 
     for line in reader:
         player = line["uid"]
-        if as_mode:
+        if as_mode or el_mode:
             star_num = 3
         else:
             star_num = int(line["star"]) if da_mode else sd_star_num[line["rating"]]
@@ -123,6 +126,9 @@ def main() -> None:
             elif as_mode:
                 stage = 1
                 node = int(line["floor"])
+            elif el_mode:
+                stage = 1
+                node = 1
             else:
                 stage = int(line["floor"])
                 node = int(line["node"])
@@ -135,11 +141,12 @@ def main() -> None:
                     if not as_mode and "ch1_rank" in line:
                         cons_chars_temp.append(int(line[f"ch{i}_rank"]))
             if comp_chars_temp:
-                round_num = (
-                    int(line["duration"])
-                    if as_mode
-                    else int(line.get("score", line.get("time")))
-                )
+                if as_mode:
+                    round_num = int(line["duration"])
+                elif el_mode:
+                    round_num = int(line["material_total_value"])
+                else:
+                    round_num = int(line.get("score", line.get("time")))
                 comp = Composition(
                     player=player,
                     comp_chars=comp_chars_temp,

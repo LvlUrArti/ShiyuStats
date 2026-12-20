@@ -15,6 +15,7 @@ files = {
     "spiral": f"../data/raw_csvs_real/{RECENT_PHASE}.csv",
     "da": f"../data/raw_csvs_real/{RECENT_PHASE}_da.csv",
     "as": f"../data/raw_csvs_real/{RECENT_PHASE}_as.csv",
+    "el": f"../data/raw_csvs_real/{RECENT_PHASE}_el.csv",
     "build": f"../data/raw_csvs_real/{RECENT_PHASE}_build.csv",
 }
 

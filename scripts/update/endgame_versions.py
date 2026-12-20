@@ -73,6 +73,19 @@ ANNIHILATION_SIMULACRUM_ENTRIES: dict[str, dict[str, Any]] = {
     },
 }
 
+# TODO: Add Enigma of the Labyrinth support from nanoka
+ENIGMA_OF_THE_LABYRINTH_ENTRIES: dict[str, dict[str, Any]] = {
+    "3.4.1": {
+        "time_start": "02/12/2026",
+        "time_end": "12/01/2027",
+        "maps": {
+            "101": {"name": "Suburbs Illusion"},
+            "102": {"name": "Janus Illusion"},
+            "103": {"name": "Darkwater Research Center"},
+        },
+    },
+}
+
 
 def _load_from_url(url: str) -> Any:
     """Load JSON data from a URL."""
@@ -717,6 +730,9 @@ def update_endgame_versions(
         metadata = _load_from_url(f"{base_url}/{spec.metadata_path}")
         save_entries[spec.name] = build_endgame(spec, groups, metadata, context)
     save_entries["Annihilation Simulacrum"] = dict(ANNIHILATION_SIMULACRUM_ENTRIES)
+    save_entries["Enigma of the Labyrinth"] = dict(
+        ENIGMA_OF_THE_LABYRINTH_ENTRIES,
+    )
     save_version_labels(context.labels)
     warn_date_changes(context.existing, save_entries)
     return save_entries

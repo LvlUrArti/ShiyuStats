@@ -16,6 +16,7 @@ from comp_rates_config import (
     F2P_ONLY,
     GIGA_WHALE_ONLY,
     WHALE_ONLY,
+    el_mode,
     one_stage,
     sig_weaps,
 )
@@ -79,9 +80,10 @@ def classify_comp(
             whale_comp = True
             if char_cons[char] > CONS_LIMIT:
                 giga_whale = True
-        if (
-            f2p_comp and char in owned and owned[char].weapon in sig_weaps
-        ) or whale_comp:
+        # Missing weapon data is treated as owning a limited W-Engine.
+        if f2p_comp and (
+            char not in owned or owned[char].weapon in sig_weaps or whale_comp
+        ):
             f2p_comp = False
     return whale_comp, giga_whale, f2p_comp
 
@@ -90,13 +92,19 @@ def appearances(
     users: dict[str, PlayerPhase],
     chambers: list[str],
     info_char: bool = False,
+    compositions: list[Composition] | None = None,
 ) -> tuple[dict[str, CharApp], dict[str, CharApp]]:
     """Calculate appearance data for each character."""
     tally = AppearanceTally(chambers, info_char)
-    for user in users.values():
-        for chamber, cur_user in user.chambers.items():
-            if str(chamber) in chambers and cur_user.valid_clear:
-                tally.record_chamber(user, cur_user, chamber)
+    if compositions is not None:
+        for comp in compositions:
+            if str(comp.room) in chambers and comp.valid_clear:
+                tally.record_chamber(users[comp.player], comp, comp.room)
+    else:
+        for user in users.values():
+            for chamber, cur_user in user.chambers.items():
+                if str(chamber) in chambers and cur_user.valid_clear:
+                    tally.record_chamber(user, cur_user, chamber)
     tally.finalize()
     return (tally.app, tally.app_boos)
 
@@ -113,6 +121,7 @@ class AppearanceTally:
         self.app_boos = {boo: CharApp() for boo in BOOS_INFO}
         self.user_boos = {boo: set[str]() for boo in BOOS_INFO}
         self.uids = set[str]()
+        self.rows = 0
 
     def record_chamber(  # noqa: C901
         self,
@@ -124,6 +133,7 @@ class AppearanceTally:
         if comp.flag_cheat:
             return
         self.uids.add(user.player)
+        self.rows += 1
 
         whale_comp, giga_whale, f2p_comp = classify_comp(
             comp.characters,
@@ -166,7 +176,7 @@ class AppearanceTally:
                     app_char.cons_freq[0].round_list[chamber.stage].append(user_round)
                 app_char.round_list[chamber.stage].append(user_round)
 
-            if not self.one_stage_mode or char not in user.owned:
+            if el_mode or not self.one_stage_mode or char not in user.owned:
                 continue
 
             app_char.owned += 1
@@ -189,7 +199,8 @@ class AppearanceTally:
 
     def finalize(self) -> None:
         """Derive appearance rates and average rounds for every entity."""
-        total = len(self.uids) / 100.0
+        total_units = self.rows if el_mode else len(self.uids)
+        total = total_units / 100.0
         sample_stage = int(one_stage[0].split("-")[0]) if self.one_stage_mode else 0
         for char, char_item in chain(self.app.items(), self.app_boos.items()):
             sample = len(

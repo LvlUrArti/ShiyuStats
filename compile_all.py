@@ -86,6 +86,7 @@ def main(add_args: list[str] | None = None) -> None:
             [exe, "csv_to_pickle.py", "-m", "sd", *add_args],
             [exe, "csv_to_pickle.py", "-m", "da", *add_args],
             [exe, "csv_to_pickle.py", "-m", "as", *add_args],
+            [exe, "csv_to_pickle.py", "-m", "el", *add_args],
         ],
         cwd=SCRIPTS_DIR,
     )
@@ -114,6 +115,16 @@ def main(add_args: list[str] | None = None) -> None:
 
     run_parallel([[exe, "comp_rates.py", "-a", "-m", "as", *add_args]], cwd=SCRIPTS_DIR)
 
+    run_parallel(
+        [
+            [exe, "comp_rates.py", "-w", "-m", "el", *add_args],
+            [exe, "comp_rates.py", "-gw", "-m", "el", *add_args],
+            [exe, "comp_rates.py", "-f", "-m", "el", *add_args],
+            [exe, "comp_rates.py", "-a", "-m", "el", *add_args],
+        ],
+        cwd=SCRIPTS_DIR,
+    )
+
     # --- Stats Section ---
     print("\nStats")
     run_parallel(
@@ -133,9 +144,11 @@ def main(add_args: list[str] | None = None) -> None:
             [exe, "combine_comp.py", "-m", "sd", *add_args],
             [exe, "combine_comp.py", "-m", "da", *add_args],
             [exe, "combine_comp.py", "-m", "as", *add_args],
+            [exe, "combine_comp.py", "-m", "el", *add_args],
             [exe, "combine_duo.py", "-m", "sd", *add_args],
             [exe, "combine_duo.py", "-m", "da", *add_args],
             [exe, "combine_duo.py", "-m", "as", *add_args],
+            [exe, "combine_duo.py", "-m", "el", *add_args],
         ],
         cwd=COMPILE_RESULT_DIR,
     )
@@ -150,6 +163,7 @@ def main(add_args: list[str] | None = None) -> None:
                 [exe, "copyfiles.py", "-m", "sd", *add_args],
                 [exe, "copyfiles.py", "-m", "da", *add_args],
                 [exe, "copyfiles.py", "-m", "as", *add_args],
+                [exe, "copyfiles.py", "-m", "el", *add_args],
             ],
             cwd=COMPILE_RESULT_DIR,
         )

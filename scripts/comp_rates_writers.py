@@ -25,6 +25,7 @@ from comp_rates_config import (
     char_app_rate_threshold,
     da_mode,
     duo_dict_len,
+    el_mode,
     score_mode,
 )
 
@@ -202,7 +203,7 @@ def comp_usages_write(
                 "char_two": CHARS_INFO[comp[1]].slug,
                 "char_three": CHARS_INFO[comp[2]].slug,
             }
-            if not as_mode:
+            if not as_mode and not el_mode:
                 comp_entry["bangboo"] = (
                     BOOS_INFO[cur_comp.bangboo].slug
                     if cur_comp.bangboo in BOOS_INFO

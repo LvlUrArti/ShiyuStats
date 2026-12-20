@@ -6,10 +6,10 @@ import json
 from sys import path as sys_path
 
 sys_path.append("../")
-from comp_rates_config import COMP_RESULT_PATH, all_stages, as_mode
+from comp_rates_config import COMP_RESULT_PATH, all_stages, as_mode, el_mode
 from send2trash import send2trash
 
-file_names = ["top", *all_stages]
+file_names = ["top"] if el_mode else ["top", *all_stages]
 exclude_value = 0
 
 for file_name in file_names:

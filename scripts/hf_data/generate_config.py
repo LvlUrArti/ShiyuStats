@@ -4,12 +4,13 @@ from datetime import datetime
 from json import dumps as json_dumps
 from json import load as json_load
 
-KNOWN_SUFFIXES = ["build_char", "char", "da", "as", "build"]
+KNOWN_SUFFIXES = ["build_char", "char", "da", "as", "el", "build"]
 
 ENDGAME_NAMES = {
     "sd": "Shiyu Defense",
     "da": "Deadly Assault",
     "as": "Annihilation Simulacrum",
+    "el": "Enigma of the Labyrinth",
 }
 
 IGNORE_SUFFIXES = ["rogue", "nous", "tourn"]
@@ -79,7 +80,7 @@ def get_version_map(
             print("collect date not found:  ", version)
             continue
 
-        if split_name not in {"da", "sd", "as"}:
+        if split_name not in {"da", "sd", "as", "el"}:
             continue
 
         ver_name = get_ver(split_name, collect_dates[version])
@@ -97,6 +98,8 @@ def get_version_map(
                 "boss_3": endgame.get("boss_3", None),
                 "boss_4": endgame.get("boss_4", None),
             }
+            if "maps" in endgame:
+                entry["maps"] = endgame["maps"]
 
             version_map[version][split_name] = entry
 

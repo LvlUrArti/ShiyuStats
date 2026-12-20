@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field, field_validator
 
 parser = argparse.ArgumentParser()
 parser.add_argument("-v", "--version", help="Version to compile")
-parser.add_argument("-m", "--mode", help="Set which mode to compile (sd/da)")
+parser.add_argument("-m", "--mode", help="Set which mode to compile (sd/da/as/el)")
 parser.add_argument("-off", "--offline_collect", action="store_true")
 parser.add_argument("-save", "--save_to_file", action="store_true")
 parser.add_argument("-a", "--all", action="store_true")
@@ -52,6 +52,7 @@ class EndgameMode(BaseModel):
     boss_2: str | None = None
     boss_3: str | None = None
     boss_4: str | None = None
+    maps: dict[str, dict[str, str]] | None = None
 
     @field_validator("start", "end", mode="before")
     @classmethod
@@ -67,6 +68,7 @@ class EndgameConfig(BaseModel):
     sd: EndgameMode | None = None
     da: EndgameMode | None = None
     as_: EndgameMode | None = Field(default=None, alias="as")
+    el: EndgameMode | None = None
 
     @field_validator("collect_date", mode="before")
     @classmethod
@@ -149,14 +151,17 @@ with open(relative_path("../data/w-engine.json")) as char_file:
 da_mode: bool = args.mode == "da"
 sd_mode: bool = args.mode == "sd"
 as_mode: bool = args.mode == "as"
+el_mode: bool = args.mode == "el"
 if not da_mode:
     da_mode = False
 if not as_mode:
     as_mode = False
+if not el_mode:
+    el_mode = False
 
-mode_sfx = "_as" if as_mode else ("_da" if da_mode else "_sd")
+mode_sfx = "_el" if el_mode else ("_as" if as_mode else ("_da" if da_mode else "_sd"))
 
-ENDGAME_ATTR = {"sd": "sd", "da": "da", "as": "as_"}
+ENDGAME_ATTR = {"sd": "sd", "da": "da", "as": "as_", "el": "el"}
 
 
 class ModeConfig(BaseModel):
@@ -209,6 +214,13 @@ mode_configs: dict[str, ModeConfig] = {
         score_mode=False,
         thresholds=[],
     ),
+    "el": ModeConfig(
+        all_stages=["1-1"],
+        one_stage=["1-1"],
+        star_num_threshold=0,
+        score_mode=True,
+        thresholds=[],
+    ),
 }
 
 for config in mode_configs.values():
@@ -242,7 +254,7 @@ else:
     score_mode = cfg.score_mode
 
 
-DEFAULT_ROUND = 999 if as_mode else (0 if da_mode or score_mode else 600)
+DEFAULT_ROUND = 0 if el_mode or da_mode or score_mode else 600
 CONS_LIMIT = 2
 
 RECENT_PHASE_SFX = RECENT_PHASE + mode_sfx

@@ -28,7 +28,7 @@ for char_info in CHARS_INFO.values():
 # ----------------------------------------------------------------------
 # Group versions by mode and collect data dictionaries
 # ----------------------------------------------------------------------
-modes = ["sd", "da", "da_adversity", "as"]
+modes = ["sd", "da", "da_adversity", "as", "el"]
 
 
 def get_latest_unique_versions(
@@ -94,6 +94,18 @@ for mode, versions in selected_versions.items():
             if data_e0:
                 e0_data[mode].append(data_e0)
             continue
+        if mode == "el":
+            base_path = f"../../results/all_results/{version}/{version}_el/chars"
+            data_e0 = load_base_stats(f"{base_path}/all.json")
+            data_e1 = load_base_stats(f"{base_path}/all_C1.json")
+            data_e6 = load_base_stats(f"{base_path}/all_C6.json")
+            if data_e0:
+                e0_data[mode].append(data_e0)
+            if data_e1:
+                e1_data[mode].append(data_e1)
+            if data_e6:
+                e6_data[mode].append(data_e6)
+            continue
         if mode == "da_adversity":
             base_path = f"../../results/all_results/{version}/{version}_da/chars"
             e0_path = f"{base_path}/2-1.json"
@@ -136,6 +148,7 @@ default_values = {
     "da": 18000,
     "da_adversity": 9000,
     "as": 300,
+    "el": 0,
 }
 
 for char in sorted(all_chars):

@@ -23890,5 +23890,22 @@
       "boss_2": "Infernal Revenant",
       "boss_3": "Sacrifice - Heretic Jester"
     }
+  },
+  "Enigma of the Labyrinth": {
+    "3.4.1": {
+      "time_start": "02/12/2026",
+      "time_end": "12/01/2027",
+      "maps": {
+        "101": {
+          "name": "Suburbs Illusion"
+        },
+        "102": {
+          "name": "Janus Illusion"
+        },
+        "103": {
+          "name": "Darkwater Research Center"
+        }
+      }
+    }
   }
 }

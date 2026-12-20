@@ -21,6 +21,7 @@ from enka_config import (
     desired_stats_dict,
     desired_stats_keys,
     filename,
+    load_uids,
     output_keys,
     skill_dict,
     start_index,
@@ -105,10 +106,22 @@ async def main() -> None:
 
         input_list: list[bool] = []
         _thread.start_new_thread(input_thread, (input_list,))
+        all_uids = list(uids)
+        attempted: set[int] = set(all_uids[:start_index])
         uid_iter = -1 + start_index
-        while not input_list and uid_iter < len(uids) - 1:
+        while not input_list:
             uid_iter += 1
-            uid = uids[uid_iter]
+            if uid_iter >= len(all_uids):
+                fresh_uids = load_uids()
+                new_uids = [
+                    fresh_uid for fresh_uid in fresh_uids if fresh_uid not in attempted
+                ]
+                if not new_uids:
+                    break
+                print(f"\nDetected {len(new_uids)} new UID(s), continuing...")
+                all_uids.extend(new_uids)
+            uid = all_uids[uid_iter]
+            attempted.add(uid)
 
             i: int = -1
             while i < 5:
@@ -117,7 +130,7 @@ async def main() -> None:
                     print("error")
                 try:
                     print(
-                        f"\x1b[1K\r{uid_iter + 1} / {len(uids)} : {uid}, {i}",
+                        f"\x1b[1K\r{uid_iter + 1} / {len(all_uids)} : {uid}, {i}",
                         end=" ",
                     )
                     if offline_collect:

@@ -12,6 +12,7 @@ from combine_char import (
 )
 from comp_rates_config import (
     CHARS_INFO,
+    ENDGAME_ATTR,
     ENDGAME_INFOS,
     RECENT_PHASE,
     CharInfo,
@@ -27,7 +28,7 @@ for char_info in CHARS_INFO.values():
 # ----------------------------------------------------------------------
 # Group versions by mode and collect data dictionaries
 # ----------------------------------------------------------------------
-modes = ["sd", "da", "da_adversity"]
+modes = ["sd", "da", "da_adversity", "as"]
 
 
 def get_latest_unique_versions(
@@ -45,7 +46,8 @@ def get_latest_unique_versions(
     # Iterate over outer keys
     for patch_ver, patch_data in ENDGAME_INFOS.items():
         for mode in modes:
-            mode_obj = getattr(patch_data, mode if mode != "da_adversity" else "da")
+            mode_key = "da" if mode == "da_adversity" else mode
+            mode_obj = getattr(patch_data, ENDGAME_ATTR[mode_key], None)
             version = mode_obj.ver if mode_obj else None
             if version:
                 mode_versions[mode].append((patch_ver, version))
@@ -86,6 +88,12 @@ for mode, versions in selected_versions.items():
     e6_data[mode] = []
 
     for version in versions:
+        if mode == "as":
+            base_path = f"../../results/all_results/{version}/{version}_as/chars"
+            data_e0 = load_base_stats(f"{base_path}/all.json")
+            if data_e0:
+                e0_data[mode].append(data_e0)
+            continue
         if mode == "da_adversity":
             base_path = f"../../results/all_results/{version}/{version}_da/chars"
             e0_path = f"{base_path}/2-1.json"
@@ -127,6 +135,7 @@ default_values = {
     "sd": 22000,
     "da": 18000,
     "da_adversity": 9000,
+    "as": 300,
 }
 
 for char in sorted(all_chars):
@@ -146,6 +155,34 @@ for char in sorted(all_chars):
 
     # Process each mode
     for mode in modes:
+        if mode == "as":
+            phases_data = e0_data.get("as", [])
+            app_rates: list[float] = [
+                phase_data[char].app_rate_m0
+                for phase_data in phases_data
+                if char in phase_data
+            ]
+            entry["as_usage"] = (
+                round(sum(app_rates) / len(app_rates), 2) if app_rates else 0.0
+            )
+
+            avg_rounds: list[float | int] = []
+            for phase_data in phases_data:
+                if char in phase_data:
+                    stats = phase_data[char]
+                    if stats.avg_round != default_values["as"]:
+                        avg_rounds.append(stats.avg_round)
+                    else:
+                        avg_rounds.append(default_values["as"])
+            if avg_rounds:
+                entry["as_score"] = int(
+                    round(sum(avg_rounds) / len(avg_rounds), 0),
+                )
+            else:
+                entry["as_score"] = default_values["as"]
+            entry["as_new"] = len(avg_rounds) <= 1
+            continue
+
         valid_rounds = 0
 
         for suffix, mode_phases_data in modes_phases_data.items():

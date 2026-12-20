@@ -6,7 +6,7 @@ import json
 from sys import path as sys_path
 
 sys_path.append("../")
-from comp_rates_config import COMP_RESULT_PATH, all_stages
+from comp_rates_config import COMP_RESULT_PATH, all_stages, as_mode
 from send2trash import send2trash
 
 file_names = ["top", *all_stages]
@@ -18,6 +18,12 @@ for file_name in file_names:
     # Load the JSON files
     with open(f"{combine_path}.json") as f:
         team_data: list[dict[str, str | float]] = json.load(f)
+
+    if as_mode:
+        with open(f"{combine_path}_combined.json", "w") as f:
+            json.dump(team_data, f, indent=2)
+        send2trash(f"{combine_path}.json")
+        continue
 
     with open(f"{combine_path}_C1.json") as f:
         team_m1_data = json.load(f)

@@ -19,6 +19,7 @@ from comp_rates_config import (
     GIGA_WHALE_ONLY,
     WHALE_ONLY,
     all_stages,
+    as_mode,
     char_infographics,
     mode_sfx,
     one_stage,
@@ -102,7 +103,11 @@ def _run_comp_usages_per_stage() -> None:
     """Compile comp usages for every stage."""
     for room in all_stages:
         first_node = Stage.from_string(room).node == 1
-        comp_usages([room], filename=room, sample_room=room if first_node else None)
+        comp_usages(
+            [room],
+            filename=room,
+            sample_room=room if (as_mode or first_node) else None,
+        )
 
     if not WHALE_ONLY and not GIGA_WHALE_ONLY and not F2P_ONLY:
         with open(f"../{BASE_RESULT_PATH}/demographic.json", "w") as out_file:
@@ -172,7 +177,7 @@ class CompUsage(Composition):
         self.whale_count = set[str]()
         self.players = set[str]()
         self.boo_freq: dict[str, int] = {}
-        self.bangboo: str
+        self.bangboo: str = ""
         self.is_count_round: bool
         self.app_rate: float
         self.round: float
@@ -249,11 +254,16 @@ class CompTally:
         ) and (not F2P_ONLY or f2p_comp):
             usage.uses += 1
             usage.round_num_dict[comp.room.stage].append(comp.round_num)
-            avg_round_stage[str(comp.room.stage)].append(comp.round_num)
+            avg_round_key = (
+                str(comp.room.node) if as_mode else str(comp.room.stage)
+            )
+            avg_round_stage[avg_round_key].append(comp.round_num)
 
     def record_sample_size(self, room: str) -> None:
         """Store the demographic sample size for one stage."""
-        stage = str(Stage.from_string(room).stage)
+        stage_obj = Stage.from_string(room)
+        stage = str(stage_obj.node) if as_mode else str(stage_obj.stage)
+        default_round = DEFAULT_ROUND if as_mode else 0
         sample_size[stage] = {
             "total": len(self.uids),
             "prydwen": len(self.tracked["prydwen"]),
@@ -262,9 +272,9 @@ class CompTally:
             "star_db": len(self.tracked["star_db"]),
             "hoyobuddy": len(self.tracked["hoyobuddy"]),
             "avg_round": (
-                round(mean(avg_round_stage[stage] or [0]), 2)
+                round(mean(avg_round_stage[stage] or [default_round]), 2)
                 if stage in avg_round_stage
-                else 0
+                else default_round
             ),
         }
 
@@ -434,7 +444,7 @@ def char_usages(
     app = cu.appearances(all_players, chambers=rooms, info_char=info_char)
     chars_dict, boos_dict = cu.usages(app, chambers=rooms)
     char_usages_write(chars_dict, filename)
-    if rooms == one_stage and not (WHALE_ONLY or F2P_ONLY):
+    if rooms == one_stage and not (WHALE_ONLY or F2P_ONLY) and not as_mode:
         boo_usages_write(boos_dict, "bangboo_" + filename)
     return (chars_dict, boos_dict)
 

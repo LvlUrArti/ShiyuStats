@@ -4,11 +4,12 @@ from datetime import datetime
 from json import dumps as json_dumps
 from json import load as json_load
 
-KNOWN_SUFFIXES = ["build_char", "char", "da", "build"]
+KNOWN_SUFFIXES = ["build_char", "char", "da", "as", "build"]
 
 ENDGAME_NAMES = {
     "sd": "Shiyu Defense",
     "da": "Deadly Assault",
+    "as": "Annihilation Simulacrum",
 }
 
 IGNORE_SUFFIXES = ["rogue", "nous", "tourn"]
@@ -49,6 +50,7 @@ def get_version_map(
             "collect_date": collect_date,
             "sd": None,
             "da": None,
+            "as": None,
         }
 
     for filename in sorted(filenames):
@@ -77,7 +79,7 @@ def get_version_map(
             print("collect date not found:  ", version)
             continue
 
-        if split_name not in {"da", "sd"}:
+        if split_name not in {"da", "sd", "as"}:
             continue
 
         ver_name = get_ver(split_name, collect_dates[version])

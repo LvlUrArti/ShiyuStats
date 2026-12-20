@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from comp_rates_config import (
     CHARS_INFO,
+    ENDGAME_ATTR,
     ENDGAME_INFO,
     ENDGAME_INFOS,
     RECENT_PHASE,
@@ -32,6 +33,7 @@ GEAR_COUNTS = {
     "slot_6": 3,
 }
 DEFAULT_SCORE = 0
+AS_DEFAULT_SCORE = 999
 
 # List of numeric fields that need weighted averaging across game modes
 NUMERIC_STATS = [
@@ -293,11 +295,12 @@ def get_read_path(ver: str, mode: str) -> str:
 def get_previous_mode_phase(mode: str) -> str:
     """Get the previous phase of a mode."""
     prev_phase = RECENT_PHASE
-    check_obj = getattr(ENDGAME_INFO, mode)
+    mode_attr = ENDGAME_ATTR[mode]
+    check_obj = getattr(ENDGAME_INFO, mode_attr, None)
     check_ver = check_obj.ver if check_obj else None
 
     for phase, inner in ENDGAME_INFOS.items():
-        cur_obj: EndgameMode | None = getattr(inner, mode)
+        cur_obj: EndgameMode | None = getattr(inner, mode_attr, None)
         cur_ver = cur_obj.ver if cur_obj else None
         if cur_ver == check_ver:
             break
@@ -323,7 +326,7 @@ raw: dict[str, dict[str, BaseCharacterStats]] = {}
 raw_full: dict[str, dict[str, FullCharacterStats]] = {}
 modes = ["sd", "da"]
 previous_phases: dict[str, str] = {
-    mode: get_previous_mode_phase(mode) for mode in modes
+    mode: get_previous_mode_phase(mode) for mode in [*modes, "as"]
 }
 char_release_dates: dict[str, date] = {
     info.slug: info.release_date.date() for info in CHARS_INFO.values()
@@ -361,6 +364,13 @@ for suf in ["", "_prev"]:
                 raw[f"{mode}_boss_{boss_num}{var_suf}{suf}"] = load_base_stats(
                     f"{folder}/{room}{file_suf}.json",
                 )
+
+as_folder = get_read_path(RECENT_PHASE, "as")
+raw_as = load_base_stats(f"{as_folder}/all.json")
+raw_as_boss: dict[int, dict[str, BaseCharacterStats]] = {
+    boss_num: load_base_stats(f"{as_folder}/{room}.json")
+    for boss_num, room in BOSS_ROOMS.get("as", [])
+}
 
 
 # ----------------------------------------------------------------------
@@ -590,12 +600,15 @@ def process_chars() -> None:
         dict_obj: dict[str, FullCharacterStats] | dict[str, BaseCharacterStats],
         attr: str,
         char: str,
+        default_score: float = DEFAULT_SCORE,
     ) -> float | int:
         if char in dict_obj:
-            return getattr(dict_obj[char], attr)
+            value = getattr(dict_obj[char], attr, None)
+            if value is not None:
+                return value
         if "sample" in attr:
             return 0
-        return 0.0 if "app_rate" in attr else DEFAULT_SCORE
+        return 0.0 if "app_rate" in attr else default_score
 
     variants = ["", "_e1", "_e6", "_s0"]
     fields = ["app_rate", "avg_round"]
@@ -647,6 +660,31 @@ def process_chars() -> None:
                 # Only include is_new for the most recent phase (not previous)
                 if suf == "":
                     out[f"is_new_{mode}"] = is_new_char(char, mode)
+
+        # ----- 2. Annihilation Simulacrum fields (no mindscape/builds) -----
+        out["app_rate_as"] = get_val(raw_as, "app_rate", char)
+        out["avg_round_as"] = get_val(
+            raw_as,
+            "avg_round",
+            char,
+            AS_DEFAULT_SCORE,
+        )
+        for boss_num, _room in BOSS_ROOMS.get("as", []):
+            boss_data = raw_as_boss.get(boss_num, {})
+            out[f"app_rate_as_boss_{boss_num}"] = get_val(
+                boss_data,
+                "app_rate",
+                char,
+            )
+            out[f"avg_round_as_boss_{boss_num}"] = get_val(
+                boss_data,
+                "avg_round",
+                char,
+                AS_DEFAULT_SCORE,
+            )
+        out["sample_as"] = get_val(raw_as, "sample", char)
+        out["sample_size_players_as"] = 0
+        out["is_new_as"] = is_new_char(char, "as")
 
         # ----- 3. Mindscape round data (0..6) for base modes -----
         round_modes = [

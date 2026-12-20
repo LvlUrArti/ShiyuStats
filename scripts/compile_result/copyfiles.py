@@ -9,6 +9,7 @@ sys_path.append("../")
 from comp_rates_config import (
     BASE_RESULT_PATH,
     BOOS_RESULT_PATH,
+    as_mode,
     mode_sfx,
 )
 from utils.copy_json_files import copy_json_files
@@ -28,7 +29,8 @@ for source, target in source_dirs.items():
     target_dir = Path(f"../../results/web_results/{mode_sfx}{target}")
     copy_json_files(source_dir, target_dir)
 
-shutil.copyfile(
-    f"../../{BOOS_RESULT_PATH}/bangboo_all.json",
-    f"../../results/web_results/{mode_sfx}/chars/bangboo_all.json",
-)
+if not as_mode:
+    shutil.copyfile(
+        f"../../{BOOS_RESULT_PATH}/bangboo_all.json",
+        f"../../results/web_results/{mode_sfx}/chars/bangboo_all.json",
+    )

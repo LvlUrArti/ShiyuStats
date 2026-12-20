@@ -8,7 +8,7 @@ from os.path import join as path_join
 from sys import exit as sys_exit
 from typing import Literal
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 parser = argparse.ArgumentParser()
 parser.add_argument("-v", "--version", help="Version to compile")
@@ -66,6 +66,7 @@ class EndgameConfig(BaseModel):
     collect_date: datetime
     sd: EndgameMode | None = None
     da: EndgameMode | None = None
+    as_: EndgameMode | None = Field(default=None, alias="as")
 
     @field_validator("collect_date", mode="before")
     @classmethod
@@ -147,10 +148,15 @@ with open(relative_path("../data/w-engine.json")) as char_file:
 
 da_mode: bool = args.mode == "da"
 sd_mode: bool = args.mode == "sd"
+as_mode: bool = args.mode == "as"
 if not da_mode:
     da_mode = False
+if not as_mode:
+    as_mode = False
 
-mode_sfx = "_da" if da_mode else "_sd"
+mode_sfx = "_as" if as_mode else ("_da" if da_mode else "_sd")
+
+ENDGAME_ATTR = {"sd": "sd", "da": "da", "as": "as_"}
 
 
 class ModeConfig(BaseModel):
@@ -196,6 +202,13 @@ mode_configs: dict[str, ModeConfig] = {
             ),
         ],
     ),
+    "as": ModeConfig(
+        all_stages=["1-1", "1-2", "1-3"],
+        one_stage=["1-1", "1-2", "1-3"],
+        star_num_threshold=0,
+        score_mode=False,
+        thresholds=[],
+    ),
 }
 
 for config in mode_configs.values():
@@ -219,7 +232,7 @@ if cfg is None:
 else:
     # Check version exists
     if ENDGAME_INFO:
-        mode_obj = getattr(ENDGAME_INFO, args.mode)
+        mode_obj = getattr(ENDGAME_INFO, ENDGAME_ATTR[args.mode])
         if not mode_obj or not mode_obj.ver:
             sys_exit()
 
@@ -229,7 +242,7 @@ else:
     score_mode = cfg.score_mode
 
 
-DEFAULT_ROUND = 0 if da_mode or score_mode else 600
+DEFAULT_ROUND = 999 if as_mode else (0 if da_mode or score_mode else 600)
 CONS_LIMIT = 2
 
 RECENT_PHASE_SFX = RECENT_PHASE + mode_sfx

@@ -19,6 +19,7 @@ from comp_rates_config import (
     RECENT_PHASE,
     RECENT_PHASE_SFX,
     all_stages,
+    as_mode,
     da_mode,
     mode_sfx,
     skip_random,
@@ -82,6 +83,8 @@ def main() -> None:
     all_comps: list[Composition] = []
     if da_mode:
         all_chambers = ["1", "2"] if "2-1" in all_stages else ["1"]
+    elif as_mode:
+        all_chambers = ["1", "2", "3"]
     else:
         all_chambers = ["1", "2", "3", "4", "5", "6", "7"]
 
@@ -97,7 +100,10 @@ def main() -> None:
 
     for line in reader:
         player = line["uid"]
-        star_num = int(line["star"]) if da_mode else sd_star_num[line["rating"]]
+        if as_mode:
+            star_num = 3
+        else:
+            star_num = int(line["star"]) if da_mode else sd_star_num[line["rating"]]
         if skip_self and player in self_uids:
             continue
         if skip_random and player not in self_uids:
@@ -114,6 +120,9 @@ def main() -> None:
                 adversity_mode = int(line["floor"]) > 3
                 stage = 2 if adversity_mode else 1
                 node = 1 if adversity_mode else int(line["floor"])
+            elif as_mode:
+                stage = 1
+                node = int(line["floor"])
             else:
                 stage = int(line["floor"])
                 node = int(line["node"])
@@ -123,16 +132,21 @@ def main() -> None:
             for i in range(1, 4):
                 if line[f"ch{i}"] != "":
                     comp_chars_temp.append(line[f"ch{i}"])
-                    if "ch1_rank" in line:
+                    if not as_mode and "ch1_rank" in line:
                         cons_chars_temp.append(int(line[f"ch{i}_rank"]))
             if comp_chars_temp:
+                round_num = (
+                    int(line["duration"])
+                    if as_mode
+                    else int(line.get("score", line.get("time")))
+                )
                 comp = Composition(
                     player=player,
                     comp_chars=comp_chars_temp,
-                    round_num=int(line.get("score", line.get("time"))),
+                    round_num=round_num,
                     star_num=star_num,
                     room=Stage(stage, node),
-                    bangboo=line.get("bangboo", line.get("ch4")),
+                    bangboo=line.get("bangboo") or line.get("ch4") or "",
                     comp_chars_cons=cons_chars_temp,
                 )
                 all_comps.append(comp)
@@ -141,45 +155,46 @@ def main() -> None:
     for chamber_num in all_chambers:
         avg_round_stage[chamber_num] = []
 
-    with (
-        open("../data/raw_csvs_real/" + RECENT_PHASE + "_char.csv")
-        if os.path.exists("../data/raw_csvs_real/")
-        else open("../data/raw_csvs/" + RECENT_PHASE + "_char.csv")
-    ) as f:
-        reader = list(csv.DictReader(f))
-
     all_players: dict[str, PlayerPhase] = {}
-    player = PlayerPhase(last_uid)
-    # uid_freq_char and last_uid will help detect duplicate UIDs
-    last_uid = "0"
-    uid_freq_char: set[str] = set()
+    if not as_mode:
+        with (
+            open("../data/raw_csvs_real/" + RECENT_PHASE + "_char.csv")
+            if os.path.exists("../data/raw_csvs_real/")
+            else open("../data/raw_csvs/" + RECENT_PHASE + "_char.csv")
+        ) as f:
+            reader = list(csv.DictReader(f))
 
-    # Append lines
-    for line in reader:
-        if line["uid"] in uid_freq_comp:
-            if line["uid"] != last_uid:
-                skip_uid = False
-                if line["uid"] in uid_freq_char:
-                    skip_uid = True
-                else:
-                    uid_freq_char.add(line["uid"])
-            if not skip_uid:
+        player = PlayerPhase(last_uid)
+        # uid_freq_char and last_uid will help detect duplicate UIDs
+        last_uid = "0"
+        uid_freq_char: set[str] = set()
+
+        # Append lines
+        for line in reader:
+            if line["uid"] in uid_freq_comp:
                 if line["uid"] != last_uid:
-                    all_players[last_uid] = player
-                    last_uid = line["uid"]
-                    player = PlayerPhase(last_uid)
-                player.add_character(
-                    line["name"],
-                    OwnedChars(
-                        level=line["level"],
-                        cons=line["cons"],
-                        weapon=line["weapon"],
-                        refinement=line.get("refinement", ""),
-                        element=line["element"],
-                        artifacts=line["artifacts"],
-                    ),
-                )
-    all_players[last_uid] = player
+                    skip_uid = False
+                    if line["uid"] in uid_freq_char:
+                        skip_uid = True
+                    else:
+                        uid_freq_char.add(line["uid"])
+                if not skip_uid:
+                    if line["uid"] != last_uid:
+                        all_players[last_uid] = player
+                        last_uid = line["uid"]
+                        player = PlayerPhase(last_uid)
+                    player.add_character(
+                        line["name"],
+                        OwnedChars(
+                            level=line["level"],
+                            cons=line["cons"],
+                            weapon=line["weapon"],
+                            refinement=line.get("refinement", ""),
+                            element=line["element"],
+                            artifacts=line["artifacts"],
+                        ),
+                    )
+        all_players[last_uid] = player
 
     for comp in all_comps:
         if comp.player not in all_players:

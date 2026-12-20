@@ -6,7 +6,7 @@ from sys import path as sys_path
 from send2trash import send2trash
 
 sys_path.append("../")
-from comp_rates_config import DUOS_RESULT_PATH
+from comp_rates_config import DUOS_RESULT_PATH, as_mode
 
 
 def combine_duo_files(
@@ -125,9 +125,10 @@ def combine_duo_files(
 
 
 if __name__ == "__main__":
-    combine_duo_files(
-        f"../../{DUOS_RESULT_PATH}/duo_usages.json",
-        f"../../{DUOS_RESULT_PATH}/duo_usages_C1.json",
-        f"../../{DUOS_RESULT_PATH}/duo_usages_C6.json",
-        f"../../{DUOS_RESULT_PATH}/duo_usages.json",
-    )
+    if not as_mode:
+        combine_duo_files(
+            f"../../{DUOS_RESULT_PATH}/duo_usages.json",
+            f"../../{DUOS_RESULT_PATH}/duo_usages_C1.json",
+            f"../../{DUOS_RESULT_PATH}/duo_usages_C6.json",
+            f"../../{DUOS_RESULT_PATH}/duo_usages.json",
+        )

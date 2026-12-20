@@ -23881,5 +23881,14 @@
         }
       }
     }
+  },
+  "Annihilation Simulacrum": {
+    "3.3.1": {
+      "time_start": "21/10/2026",
+      "time_end": "13/01/2027",
+      "boss_1": "Haytor",
+      "boss_2": "Infernal Revenant",
+      "boss_3": "Sacrifice - Heretic Jester"
+    }
   }
 }

@@ -1,7 +1,7 @@
 """Write the compiled ZZZ usage results."""
 
 # pyright: reportUnknownVariableType=false, reportMissingTypeStubs=false
-# ruff: noqa: C901, PLR0912
+# ruff: noqa: C901, PLR0912, PLR0915
 from __future__ import annotations
 
 import csv
@@ -21,6 +21,7 @@ from comp_rates_config import (
     WHALE_ONLY,
     app_rate_threshold,
     app_rate_threshold_round,
+    as_mode,
     char_app_rate_threshold,
     da_mode,
     duo_dict_len,
@@ -154,7 +155,10 @@ def comp_usages_write(
         cur_comp = comps_dict[comp]
         comp_name = cur_comp.comp_name
         is_primary = (
-            (comp_name not in comp_names and cur_comp.round not in {1, 0})
+            (
+                comp_name not in comp_names
+                and (as_mode or cur_comp.round not in {1, 0})
+            )
             or comp_name == "-"
             or info_char
         )
@@ -193,21 +197,21 @@ def comp_usages_write(
                 comp_names.append(comp_name)
 
         if not info_char:
-            out_json.append(
-                {
-                    "char_one": CHARS_INFO[comp[0]].slug,
-                    "char_two": CHARS_INFO[comp[1]].slug,
-                    "char_three": CHARS_INFO[comp[2]].slug,
-                    "bangboo": (
-                        BOOS_INFO[cur_comp.bangboo].slug
-                        if cur_comp.bangboo in BOOS_INFO
-                        else cur_comp.bangboo
-                    ),
-                    "app_rate": cur_comp.app_rate,
-                    "rank": cur_comp.app_rank,
-                    "avg_round": cur_comp.round,
-                },
-            )
+            comp_entry: dict[str, str | int | float] = {
+                "char_one": CHARS_INFO[comp[0]].slug,
+                "char_two": CHARS_INFO[comp[1]].slug,
+                "char_three": CHARS_INFO[comp[2]].slug,
+            }
+            if not as_mode:
+                comp_entry["bangboo"] = (
+                    BOOS_INFO[cur_comp.bangboo].slug
+                    if cur_comp.bangboo in BOOS_INFO
+                    else cur_comp.bangboo
+                )
+            comp_entry["app_rate"] = cur_comp.app_rate
+            comp_entry["rank"] = cur_comp.app_rank
+            comp_entry["avg_round"] = cur_comp.round
+            out_json.append(comp_entry)
 
     out_comps = comps + var_comps if info_char else comps
 
@@ -262,7 +266,7 @@ def duo_write(
             else:
                 row["char_" + suffix] = "-"
                 row["app_rate_" + suffix] = "0.00%"
-                row["avg_round_" + suffix] = 0.00
+                row["avg_round_" + suffix] = DEFAULT_ROUND if as_mode else 0.00
                 row["app_flat_" + suffix] = 0
         out_duos.append(row)
 

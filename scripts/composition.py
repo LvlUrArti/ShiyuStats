@@ -5,7 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, NamedTuple
 
-from comp_rates_config import CHARS_INFO, da_mode, score_mode, star_num_threshold
+from comp_rates_config import (
+    CHARS_INFO,
+    as_mode,
+    da_mode,
+    score_mode,
+    star_num_threshold,
+)
 
 if TYPE_CHECKING:
     from comp_rates_config import RoleLit
@@ -60,8 +66,13 @@ class Composition:
         self._apply_promotions()
         self.characters = self.dps + self.subdps + self.stun + self.support
         self.flag_cheat = self.detect_cheat(len_role)
-        self.valid_clear = (self.star_num >= star_num_threshold) or (
-            da_mode and self.room.stage == 2 and self.star_num >= 1
+        self.valid_clear = (
+            True
+            if as_mode
+            else (
+                (self.star_num >= star_num_threshold)
+                or (da_mode and self.room.stage == 2 and self.star_num >= 1)
+            )
         )
 
         self.comp_name = "-"

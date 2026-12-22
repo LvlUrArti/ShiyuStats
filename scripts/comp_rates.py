@@ -15,6 +15,7 @@ import char_usage as cu
 from comp_rates_config import (
     BASE_RESULT_PATH,
     DEFAULT_ROUND,
+    ENDGAME_INFO,
     F2P_ONLY,
     GIGA_WHALE_ONLY,
     WHALE_ONLY,
@@ -48,6 +49,12 @@ all_players: dict[str, PlayerPhase] = loaded_data.all_players
 all_comps: list[Composition] = loaded_data.all_comps
 avg_round_stage: dict[str, list[int]] = loaded_data.avg_round_stage
 sample_size: dict[int | str, dict[str, int | float]] = {}
+
+EL_MAP_IDS: list[str] = (
+    list(ENDGAME_INFO.el.maps)
+    if el_mode and ENDGAME_INFO and ENDGAME_INFO.el and ENDGAME_INFO.el.maps
+    else []
+)
 
 if isfile("../../uids.csv"):
     with open("../../uids.csv", encoding="UTF8") as f:
@@ -102,13 +109,24 @@ def _run_char_usages_per_stage() -> None:
 
 def _run_comp_usages_per_stage() -> None:
     """Compile comp usages for every stage."""
+    tallies: list[CompTally] = []
     for room in all_stages:
         first_node = Stage.from_string(room).node == 1
-        comp_usages(
-            [room],
-            filename=room,
-            sample_room=room if (as_mode or first_node) else None,
+        tallies.append(
+            comp_usages(
+                [room],
+                filename=room,
+                sample_room=room if (as_mode or first_node) else None,
+            ),
         )
+
+    if as_mode:
+        all_tally = CompTally(all_stages)
+        for tally in tallies:
+            all_tally.uids.update(tally.uids)
+            for name, source_uids in tally.tracked.items():
+                all_tally.tracked[name].update(source_uids)
+        all_tally.record_sample_size("all")
 
     if not WHALE_ONLY and not GIGA_WHALE_ONLY and not F2P_ONLY:
         with open(f"../{BASE_RESULT_PATH}/demographic.json", "w") as out_file:
@@ -157,7 +175,7 @@ def comp_usages(
     info_char: bool = False,
     floor: bool = False,
     sample_room: str | None = None,
-) -> None:
+) -> CompTally:
     """Compile composition usage and write both sorted outputs."""
     tally = tally_comps(rooms, sample_room)
     rank_usages(
@@ -168,6 +186,7 @@ def comp_usages(
     )
     comp_usages_write(tally.comps, filename, floor, info_char, True)
     comp_usages_write(tally.comps, filename, floor, info_char, False)
+    return tally
 
 
 class CompUsage(Composition):
@@ -203,6 +222,10 @@ class CompTally:
         self.tracked = {name: set[str]() for name in UID_SOURCES}
         self.rows = 0
         self.source_rows = dict.fromkeys(UID_SOURCES, 0)
+        self.map_rows = dict.fromkeys(EL_MAP_IDS, 0)
+        self.map_source_rows = {
+            map_id: dict.fromkeys(UID_SOURCES, 0) for map_id in EL_MAP_IDS
+        }
         self.whale_count = 0
 
     def record(self, comp: Composition) -> None:
@@ -216,10 +239,18 @@ class CompTally:
 
         self.uids.add(comp.player)
         self.rows += 1
+        map_id = getattr(comp, "map_id", "") if el_mode else ""
+        if map_id:
+            if map_id not in self.map_rows:
+                self.map_rows[map_id] = 0
+                self.map_source_rows[map_id] = dict.fromkeys(UID_SOURCES, 0)
+            self.map_rows[map_id] += 1
         for name, source_uids in UID_SOURCES.items():
             if comp.player in source_uids:
                 self.tracked[name].add(comp.player)
                 self.source_rows[name] += 1
+                if map_id:
+                    self.map_source_rows[map_id][name] += 1
 
         whale_comp, giga_whale, f2p_comp = cu.classify_comp(
             list(comp_tuple[:3]),
@@ -268,22 +299,22 @@ class CompTally:
                 str(comp.room.node) if as_mode else str(comp.room.stage)
             )
             avg_round_stage[avg_round_key].append(comp.round_num)
+            if as_mode or el_mode:
+                avg_round_stage.setdefault("all", []).append(comp.round_num)
+            if el_mode:
+                map_id = getattr(comp, "map_id", "")
+                if map_id:
+                    avg_round_stage.setdefault(map_id, []).append(comp.round_num)
 
-    def record_sample_size(self, room: str) -> None:
-        """Store the demographic sample size for one stage."""
-        stage_obj = Stage.from_string(room)
-        stage = str(stage_obj.node) if as_mode else str(stage_obj.stage)
+    def _sample_entry(
+        self,
+        stage: str,
+        total: int,
+        source_counts: dict[str, int],
+    ) -> dict[str, int | float]:
+        """Build one demographic entry."""
         default_round = DEFAULT_ROUND if (as_mode or el_mode) else 0
-        if el_mode:
-            total = self.rows
-            source_counts = self.source_rows
-        else:
-            total = len(self.uids)
-            source_counts = {
-                name: len(source_uids)
-                for name, source_uids in self.tracked.items()
-            }
-        sample_size[stage] = {
+        return {
             "total": total,
             "prydwen": source_counts["prydwen"],
             "random": source_counts["random"],
@@ -296,6 +327,31 @@ class CompTally:
                 else default_round
             ),
         }
+
+    def record_sample_size(self, room: str) -> None:
+        """Store the demographic sample size for one stage."""
+        if room == "all" or el_mode:
+            stage = "all"
+        else:
+            stage_obj = Stage.from_string(room)
+            stage = str(stage_obj.node) if as_mode else str(stage_obj.stage)
+        if el_mode:
+            total = self.rows
+            source_counts = self.source_rows
+        else:
+            total = len(self.uids)
+            source_counts = {
+                name: len(source_uids)
+                for name, source_uids in self.tracked.items()
+            }
+        sample_size[stage] = self._sample_entry(stage, total, source_counts)
+        if el_mode:
+            for map_id, map_total in self.map_rows.items():
+                sample_size[map_id] = self._sample_entry(
+                    map_id,
+                    map_total,
+                    self.map_source_rows[map_id],
+                )
 
 
 def tally_comps(

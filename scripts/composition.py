@@ -48,6 +48,7 @@ class Composition:
     room: Stage
     bangboo: str
     comp_chars_cons: list[int]
+    map_id: str = ""
 
     def __post_init__(self) -> None:
         """Composition constructor."""

@@ -155,6 +155,7 @@ def main() -> None:
                     room=Stage(stage, node),
                     bangboo=line.get("bangboo") or line.get("ch4") or "",
                     comp_chars_cons=cons_chars_temp,
+                    map_id=line.get("map_id", "") if el_mode else "",
                 )
                 all_comps.append(comp)
 

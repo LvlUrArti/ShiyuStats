@@ -3,6 +3,11 @@
 from datetime import datetime
 from json import dumps as json_dumps
 from json import load as json_load
+from pathlib import Path
+from sys import path as sys_path
+
+sys_path.append("../")
+from utils.csv_data import csv_has_data
 
 KNOWN_SUFFIXES = ["build_char", "char", "da", "as", "el", "build"]
 
@@ -14,6 +19,28 @@ ENDGAME_NAMES = {
 }
 
 IGNORE_SUFFIXES = ["rogue", "nous", "tourn"]
+RAW_DATA_DIR = Path("../../data/raw_csvs_real")
+
+
+def is_empty_local_csv(filename: str) -> bool:
+    """Return True if a local raw CSV exists but has no data rows."""
+    csv_path = RAW_DATA_DIR / filename
+    return csv_path.is_file() and not csv_has_data(csv_path)
+
+
+def should_include_split(
+    version_map: dict[str, dict[str, str | dict[str, str | bool | None] | None]],
+    version: str,
+    split_name: str,
+    filename: str,
+) -> bool:
+    """Mark empty EL splits as None and return whether to include the split."""
+    if split_name not in {"da", "sd", "as", "el"}:
+        return False
+    if split_name == "el" and is_empty_local_csv(filename):
+        version_map[version]["el"] = None
+        return False
+    return True
 
 
 def get_version_map(
@@ -80,7 +107,7 @@ def get_version_map(
             print("collect date not found:  ", version)
             continue
 
-        if split_name not in {"da", "sd", "as", "el"}:
+        if not should_include_split(version_map, version, split_name, filename):
             continue
 
         ver_name = get_ver(split_name, collect_dates[version])

@@ -4,11 +4,13 @@ import argparse
 from datetime import datetime
 from json import load
 from os.path import dirname as path_dirname
+from os.path import exists as path_exists
 from os.path import join as path_join
 from sys import exit as sys_exit
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
+from utils.csv_data import csv_has_data
 
 parser = argparse.ArgumentParser()
 parser.add_argument("-v", "--version", help="Version to compile")
@@ -40,6 +42,16 @@ def relative_path(relative_path: str) -> str:
     """Get absolute path to resource, works for dev and for PyInstaller."""
     script_dir = path_dirname(__file__)
     return path_join(script_dir, relative_path)
+
+
+def raw_csv_has_data(version: str, suffix: str) -> bool:
+    """Return True if the raw CSV for a version and mode contains data rows."""
+    data_dir = (
+        "../data/raw_csvs_real"
+        if path_exists(relative_path("../data/raw_csvs_real"))
+        else "../data/raw_csvs"
+    )
+    return csv_has_data(relative_path(f"{data_dir}/{version}_{suffix}.csv"))
 
 
 class EndgameMode(BaseModel):
@@ -247,6 +259,9 @@ else:
         mode_obj = getattr(ENDGAME_INFO, ENDGAME_ATTR[args.mode])
         if not mode_obj or not mode_obj.ver:
             sys_exit()
+
+    if el_mode and not raw_csv_has_data(RECENT_PHASE, "el"):
+        sys_exit()
 
     all_stages = cfg.all_stages
     one_stage = cfg.one_stage

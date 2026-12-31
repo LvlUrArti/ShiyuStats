@@ -8,6 +8,7 @@ from sys import exit as sys_exit
 
 from send2trash import send2trash
 
+from scripts.utils.csv_data import csv_has_data
 from scripts.utils.notif import send_notification
 
 parser = ArgumentParser(description="Run the full compilation pipeline.")
@@ -32,6 +33,21 @@ HF_DATA_DIR = path.join(SCRIPTS_DIR, "hf_data")
 ENKA_DIR = path.join(BASE_DIR, "enka.network")
 COMPILE_RESULT_DIR = path.join(SCRIPTS_DIR, "compile_result")
 WEB_RESULTS_DIR = path.join(BASE_DIR, "results", "web_results")
+DEFAULT_VERSION = "3.4.3"
+
+
+def get_version(add_args: list[str]) -> str:
+    """Return the version passed in extra arguments or the default version."""
+    for index, arg in enumerate(add_args):
+        if arg in {"-v", "--version"} and index + 1 < len(add_args):
+            return add_args[index + 1]
+    return DEFAULT_VERSION
+
+
+def has_el_data(version: str) -> bool:
+    """Return True if the EL raw CSV for the version contains data rows."""
+    csv_path = path.join(BASE_DIR, "data", "raw_csvs_real", f"{version}_el.csv")
+    return csv_has_data(csv_path)
 
 
 def run_sequential(cmd: list[str], cwd: str) -> None:
@@ -74,6 +90,10 @@ def main(add_args: list[str] | None = None) -> None:
     if add_args is None:
         add_args = []
 
+    compile_el = has_el_data(get_version(add_args))
+    if not compile_el:
+        print("\nNo EL data found. Skipping EL compilation.")
+
     if not args.old:
         run_sequential([exe, "combine_raw_chars.py", *add_args], cwd=SCRIPTS_DIR)
         run_sequential([exe, "hash.py", *add_args], cwd=SCRIPTS_DIR)
@@ -81,15 +101,14 @@ def main(add_args: list[str] | None = None) -> None:
         run_sequential([exe, "up_data.py", "-n", *add_args], cwd=HF_DATA_DIR)
         run_sequential([exe, "generate_config.py", *add_args], cwd=HF_DATA_DIR)
 
-    run_parallel(
-        [
-            [exe, "csv_to_pickle.py", "-m", "sd", *add_args],
-            [exe, "csv_to_pickle.py", "-m", "da", *add_args],
-            [exe, "csv_to_pickle.py", "-m", "as", *add_args],
-            [exe, "csv_to_pickle.py", "-m", "el", *add_args],
-        ],
-        cwd=SCRIPTS_DIR,
-    )
+    pickle_cmds = [
+        [exe, "csv_to_pickle.py", "-m", "sd", *add_args],
+        [exe, "csv_to_pickle.py", "-m", "da", *add_args],
+        [exe, "csv_to_pickle.py", "-m", "as", *add_args],
+    ]
+    if compile_el:
+        pickle_cmds.append([exe, "csv_to_pickle.py", "-m", "el", *add_args])
+    run_parallel(pickle_cmds, cwd=SCRIPTS_DIR)
 
     # --- Compile Section ---
     print("\nCompile")
@@ -115,15 +134,16 @@ def main(add_args: list[str] | None = None) -> None:
 
     run_parallel([[exe, "comp_rates.py", "-a", "-m", "as", *add_args]], cwd=SCRIPTS_DIR)
 
-    run_parallel(
-        [
-            [exe, "comp_rates.py", "-w", "-m", "el", *add_args],
-            [exe, "comp_rates.py", "-gw", "-m", "el", *add_args],
-            [exe, "comp_rates.py", "-f", "-m", "el", *add_args],
-            [exe, "comp_rates.py", "-a", "-m", "el", *add_args],
-        ],
-        cwd=SCRIPTS_DIR,
-    )
+    if compile_el:
+        run_parallel(
+            [
+                [exe, "comp_rates.py", "-w", "-m", "el", *add_args],
+                [exe, "comp_rates.py", "-gw", "-m", "el", *add_args],
+                [exe, "comp_rates.py", "-f", "-m", "el", *add_args],
+                [exe, "comp_rates.py", "-a", "-m", "el", *add_args],
+            ],
+            cwd=SCRIPTS_DIR,
+        )
 
     # --- Stats Section ---
     print("\nStats")
@@ -137,36 +157,38 @@ def main(add_args: list[str] | None = None) -> None:
 
     # --- Compile Results Section ---
     print("\nProcessing Compile Results")
-    run_parallel(
-        [
-            [exe, "combine_char.py", *add_args],
-            [exe, "histograph.py", *add_args],
-            [exe, "combine_comp.py", "-m", "sd", *add_args],
-            [exe, "combine_comp.py", "-m", "da", *add_args],
-            [exe, "combine_comp.py", "-m", "as", *add_args],
-            [exe, "combine_comp.py", "-m", "el", *add_args],
-            [exe, "combine_duo.py", "-m", "sd", *add_args],
-            [exe, "combine_duo.py", "-m", "da", *add_args],
-            [exe, "combine_duo.py", "-m", "as", *add_args],
-            [exe, "combine_duo.py", "-m", "el", *add_args],
-        ],
-        cwd=COMPILE_RESULT_DIR,
-    )
+    compile_result_cmds = [
+        [exe, "combine_char.py", *add_args],
+        [exe, "histograph.py", *add_args],
+        [exe, "combine_comp.py", "-m", "sd", *add_args],
+        [exe, "combine_comp.py", "-m", "da", *add_args],
+        [exe, "combine_comp.py", "-m", "as", *add_args],
+        [exe, "combine_duo.py", "-m", "sd", *add_args],
+        [exe, "combine_duo.py", "-m", "da", *add_args],
+        [exe, "combine_duo.py", "-m", "as", *add_args],
+    ]
+    if compile_el:
+        compile_result_cmds.extend(
+            [
+                [exe, "combine_comp.py", "-m", "el", *add_args],
+                [exe, "combine_duo.py", "-m", "el", *add_args],
+            ],
+        )
+    run_parallel(compile_result_cmds, cwd=COMPILE_RESULT_DIR)
 
     # --- Optional Web Results Deployment ---
     if path.isdir(WEB_RESULTS_DIR):
         send2trash(WEB_RESULTS_DIR)
         mkdir(WEB_RESULTS_DIR)
 
-        run_parallel(
-            [
-                [exe, "copyfiles.py", "-m", "sd", *add_args],
-                [exe, "copyfiles.py", "-m", "da", *add_args],
-                [exe, "copyfiles.py", "-m", "as", *add_args],
-                [exe, "copyfiles.py", "-m", "el", *add_args],
-            ],
-            cwd=COMPILE_RESULT_DIR,
-        )
+        copy_cmds = [
+            [exe, "copyfiles.py", "-m", "sd", *add_args],
+            [exe, "copyfiles.py", "-m", "da", *add_args],
+            [exe, "copyfiles.py", "-m", "as", *add_args],
+        ]
+        if compile_el:
+            copy_cmds.append([exe, "copyfiles.py", "-m", "el", *add_args])
+        run_parallel(copy_cmds, cwd=COMPILE_RESULT_DIR)
         run_sequential([exe, "copy_common.py", *add_args], cwd=COMPILE_RESULT_DIR)
 
         if not args.skip:

@@ -1086,5 +1086,36 @@
         }
       }
     }
+  },
+  "3.4.3": {
+    "collect_date": "28/12/2026",
+    "sd": {
+      "ver": "3.4.2",
+      "start": "25/12/2026",
+      "end": "08/01/2027",
+      "boss_1": "Mirage Archer Unit",
+      "boss_2": "Metamorphosed - Tepes",
+      "boss_3": "Miasmic - Thracian",
+      "boss_4": null
+    },
+    "da": {
+      "ver": "3.4.2",
+      "start": "18/12/2026",
+      "end": "01/01/2027",
+      "boss_1": "Newborn Chain",
+      "boss_2": "Ye Shiyuan the Thrall",
+      "boss_3": "Girtablullu",
+      "boss_4": "Integrated - Stagnant Aberrant"
+    },
+    "as": {
+      "ver": "3.3.1",
+      "start": "21/10/2026",
+      "end": "13/01/2027",
+      "boss_1": "Haytor",
+      "boss_2": "Infernal Revenant",
+      "boss_3": "Sacrifice - Heretic Jester",
+      "boss_4": null
+    },
+    "el": null
   }
 }
